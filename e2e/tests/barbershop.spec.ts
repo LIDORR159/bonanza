@@ -403,7 +403,8 @@ test.describe("languages", () => {
       .getByRole("navigation", { name: en.nav.main })
       .getByRole("link", { name: "Shop" })
       .click()
-    await expect(page).toHaveURL(/\/en\/products$/)
+    // The shop's English home page: /en/shop, or /en on the shop's own address.
+    await expect(page).toHaveURL(/(\/en\/shop|^https?:\/\/shop\.[^/]+\/en)$/)
     await page.getByRole("article").first().getByRole("link").first().click()
     await expect(page).toHaveURL(/\/en\/products\/[a-z0-9-]+$/)
 
