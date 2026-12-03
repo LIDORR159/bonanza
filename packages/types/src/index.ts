@@ -30,6 +30,27 @@ export type HomepageSectionType =
   | "gallery"
   /** Customer reviews (`/store/cms/reviews`). */
   | "reviews"
+  // ── Shop home page (surface "shop") ──
+  /**
+   * The shop's opening section: a large image or video, a small line above
+   * the headline (`subtitle`), the headline (`title`), a line of text (`body`),
+   * two buttons, and a few picked products (`settings.product_source`, `limit`).
+   */
+  | "shop_hero"
+  /** Products one at a time, with their description (`settings.product_source`, `limit`). */
+  | "product_slider"
+  /** Up to three product lists shown as tabs (`settings.tabs`, `limit`). */
+  | "product_tabs"
+  /** Questions and answers (`/store/cms/faq`), beside a title and a WhatsApp button. */
+  | "faq"
+  /** Short service promises, one per line of `body`, written `title | text`. */
+  | "promises"
+
+/**
+ * Which site a home page section belongs to: the barbershop site or the shop,
+ * which is served on its own address.
+ */
+export type HomepageSurface = "site" | "shop"
 
 /** Where a product rail takes its products from. */
 export type ProductSource =
@@ -43,16 +64,33 @@ export type ProductSource =
 export type ProductSourceType = ProductSource["type"]
 
 export interface HomepageSectionSettings {
-  /** `product_rail` only. */
+  /** `product_rail`, `shop_hero` (its picked products), `product_slider`. */
   product_source?: ProductSource
-  /** `product_rail`, `categories`, `brands`: how many items to show. */
+  /** How many items to show. */
   limit?: number
   /** `banner_slot` only: which banner placement this slot renders. */
   banner_placement?: BannerPlacement
+  /**
+   * `shop_hero` only: a video played instead of the image, muted and looping
+   * (an .mp4 or .webm address). The image stays as its poster and fallback.
+   */
+  video_url?: string
+  /** `product_tabs` only: at most three tabs, each a label and a product list. */
+  tabs?: ProductTab[]
+}
+
+export interface ProductTab {
+  label: string
+  product_source: ProductSource
 }
 
 export interface CallToAction {
   label: string
+  /**
+   * A path on the site the section belongs to (`/products`), an http(s)
+   * address, or `site:/path` for a page of the barbershop site when the link
+   * is shown in the shop (`site:/`, `site:/#about`).
+   */
   url: string
 }
 
@@ -61,6 +99,7 @@ export interface StoreHomepageSection {
   type: HomepageSectionType
   /** Stable handle, e.g. `best-sellers`. Used for anchors and analytics. */
   key: string
+  surface: HomepageSurface
   title: string | null
   subtitle: string | null
   body: string | null
@@ -123,7 +162,13 @@ export interface StoreContentPageSummary {
 
 // ── Navigation ──────────────────────────────────────────────────────────────
 
-export type NavigationMenu = "header" | "footer"
+/**
+ * `header` and `footer` belong to the barbershop site. `shop_header` holds the
+ * links shown after the departments in the shop's menu row (the departments
+ * themselves are the top-level product categories); `shop_footer` holds the
+ * shop footer's link columns, one top-level item per column.
+ */
+export type NavigationMenu = "header" | "footer" | "shop_header" | "shop_footer"
 
 export type NavigationLinkType = "custom" | "category" | "page" | "brand"
 
@@ -167,6 +212,8 @@ export interface StoreSiteSettings {
   google_reviews_url: string | null
   google_rating: number | null
   google_review_count: number | null
+  /** The line in the shop's top bar, e.g. free shipping and pickup. */
+  shop_announcement: string | null
   instagram_url: string | null
   facebook_url: string | null
   tiktok_url: string | null
@@ -254,6 +301,26 @@ export interface StoreBrand {
   logo_url: string | null
   description: string | null
   is_featured: boolean
+}
+
+// ── Shop questions and answers ──────────────────────────────────────────────
+
+export interface StoreFaqItem {
+  id: string
+  question: string
+  /** Plain text; a blank line starts a new paragraph. */
+  answer: string
+}
+
+// ── Product categories: keys kept in Medusa `metadata` ──────────────────────
+
+/**
+ * Keys the admin's category widget writes into a category's `metadata`. The
+ * shop's mega menu and category tiles show `menu_image`; without one they
+ * show a product from the category.
+ */
+export interface CategoryMetadata {
+  menu_image?: string
 }
 
 // ── Product SEO stored in Medusa `metadata` ─────────────────────────────────

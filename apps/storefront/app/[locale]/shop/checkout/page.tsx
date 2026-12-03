@@ -16,6 +16,7 @@ import { summaryTotals, toCartLine } from "@/lib/cart-view"
 import { getT, href, withLocale } from "@/lib/i18n/server"
 import { retrieveCart } from "@/lib/medusa/cart-data"
 import { listPaymentProviders, listShippingOptions } from "@/lib/medusa/checkout"
+import { PAY_AT_PICKUP } from "@/lib/payment"
 import { retrieveCustomer } from "@/lib/medusa/customer-data"
 
 export const dynamic = "force-dynamic"
@@ -154,6 +155,8 @@ async function PaymentStep({ regionId }: { regionId: string }) {
     <PaymentForm
       available={providers.length > 0}
       isTest={providers.some((id) => id.includes("dev-hosted"))}
+      // The checkout uses the region's first provider (lib/medusa/checkout.ts).
+      payAtPickup={providers[0] === PAY_AT_PICKUP}
     />
   )
 }

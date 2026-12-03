@@ -14,7 +14,7 @@ The item-by-item settings are in [infrastructure/cloudflare/README.md](../infras
 | A Cloudflare account, with the domain added as a zone | | **Not created; needs the owner's explicit approval** |
 | A payment method on that account | Cloudflare's documentation says R2 is added to an account through a checkout step, and that Zero Trust sign-up asks for payment details even on the free plan ([cost-estimate.md](cost-estimate.md#cloudflare)). This was not confirmed for a real account. | **Not created; needs the owner's explicit approval** |
 
-Until then the project uses temporary addresses, and every hostname is a setting: `STOREFRONT_HOST`, `API_HOST`, `DASHBOARD_HOST` and the optional `STOREFRONT_WWW_HOST` in the server's `.env`.
+Until then the project uses temporary addresses, and every hostname is a setting: `STOREFRONT_HOST` (the barbershop site), `SHOP_HOST` (the shop), `API_HOST`, `DASHBOARD_HOST` and the optional `STOREFRONT_WWW_HOST` in the server's `.env`.
 
 ## The planned setup at a glance
 
@@ -129,7 +129,7 @@ The mode is also set in the Terraform variables and the server's firewall, and t
 For the tunnel itself:
 
 - It is created in the Cloudflare dashboard, and the Compose stack runs the connector from the tunnel's token. Nothing is installed on the server by hand.
-- It carries three public hostnames, and optionally `www`, all pointing at `http://caddy:80`. Caddy tells them apart by the hostname in the request, so the tunnel must pass the public hostname through unchanged.
+- It carries four public hostnames (site, shop, API, dashboard), and optionally `www`, all pointing at `http://caddy:80`. Caddy tells them apart by the hostname in the request, so the tunnel must pass the public hostname through unchanged.
 - **Add the dashboard hostname only after its Access application exists.** In the other order the dashboard is public for as long as the gap lasts.
 - The token is a secret. Anyone who has it can run a connector for this tunnel.
 

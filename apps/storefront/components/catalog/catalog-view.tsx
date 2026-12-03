@@ -8,7 +8,7 @@ import {
   type CatalogSearchParams,
 } from "@/lib/catalog-params"
 import { getT } from "@/lib/i18n/server"
-import { searchCatalog, type CatalogQuery } from "@/lib/medusa/catalog"
+import { getTagId, searchCatalog, type CatalogQuery } from "@/lib/medusa/catalog"
 import { listCategories } from "@/lib/medusa/categories"
 import { BannerBlock } from "@/components/home/banner-block"
 import { getBanners, listBrands } from "@/lib/medusa/content"
@@ -43,8 +43,10 @@ export async function CatalogView({
 }) {
   const t = getT()
   const params = parseCatalogParams(searchParams)
+  // A tag that does not exist is ignored rather than emptying the page.
+  const tagId = params.tag ? await getTagId(params.tag) : null
   const [result, brands, categories, banners] = await Promise.all([
-    searchCatalog(toCatalogQuery(params, fixed)),
+    searchCatalog(toCatalogQuery(params, { ...(tagId ? { tagId } : {}), ...fixed })),
     listBrands(),
     listCategories(),
     getBanners("catalog_top"),

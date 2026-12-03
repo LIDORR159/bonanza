@@ -30,6 +30,7 @@ const RESPONSE_KEYS: Record<CmsEntity, { one: string; many: string }> = {
   gallery_item: { one: "gallery_item", many: "gallery_items" },
   team_member: { one: "team_member", many: "team_members" },
   review: { one: "review", many: "reviews" },
+  faq_item: { one: "faq_item", many: "faq_items" },
 }
 
 /** A field that must be unique among records that are not deleted. */

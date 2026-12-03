@@ -6,6 +6,8 @@ import type {
   StoreContentPage,
   StoreContentPageSummary,
   StoreGalleryItem,
+  HomepageSurface,
+  StoreFaqItem,
   StoreHomepageSection,
   StoreNavigation,
   StoreReview,
@@ -58,10 +60,26 @@ export async function isPreviewing(): Promise<boolean> {
   return (await previewToken()) !== null
 }
 
-export async function getHomepageSections(): Promise<StoreHomepageSection[]> {
+/** The home page of the barbershop site, or of the shop. */
+export async function getHomepageSections(
+  surface: HomepageSurface = "site"
+): Promise<StoreHomepageSection[]> {
   try {
-    return (await read<{ sections: StoreHomepageSection[] }>("/store/cms/homepage"))
-      .sections
+    return (
+      await read<{ sections: StoreHomepageSection[] }>(
+        "/store/cms/homepage",
+        surface === "site" ? undefined : { surface }
+      )
+    ).sections
+  } catch {
+    return []
+  }
+}
+
+/** The shop's questions and answers, in the order set in the admin. */
+export async function getFaq(): Promise<StoreFaqItem[]> {
+  try {
+    return (await read<{ faq_items: StoreFaqItem[] }>("/store/cms/faq")).faq_items
   } catch {
     return []
   }
@@ -149,7 +167,7 @@ export async function listPages(): Promise<StoreContentPageSummary[]> {
   }
 }
 
-const EMPTY_NAVIGATION: StoreNavigation = { header: [], footer: [] }
+const EMPTY_NAVIGATION: StoreNavigation = { header: [], footer: [], shop_header: [], shop_footer: [] }
 
 export async function getNavigation(): Promise<StoreNavigation> {
   try {
@@ -181,6 +199,7 @@ const DEFAULT_SETTINGS: StoreSiteSettings = {
   google_reviews_url: null,
   google_rating: null,
   google_review_count: null,
+  shop_announcement: null,
   instagram_url: null,
   facebook_url: null,
   tiktok_url: null,

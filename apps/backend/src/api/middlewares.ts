@@ -1,5 +1,6 @@
 import {
   allowFields,
+  authenticate,
   configureStoreSearch,
   defineMiddlewares,
   validateAndTransformBody,
@@ -14,6 +15,7 @@ import {
 import {
   CreateBanner,
   CreateBrand,
+  CreateFaqItem,
   CreateGalleryItem,
   CreateNavigationItem,
   CreatePage,
@@ -28,6 +30,7 @@ import {
   SubscribeToNewsletter,
   UpdateBanner,
   UpdateBrand,
+  UpdateFaqItem,
   UpdateGalleryItem,
   UpdateNavigationItem,
   UpdatePage,
@@ -65,6 +68,19 @@ const rateLimits: MiddlewareRoute[] = [
         { name: "login-ip", points: 20, duration: 5 * MINUTE, key: byIp },
         { name: "login-email", points: 8, duration: 15 * MINUTE, key: byEmail }
       ),
+    ],
+  },
+  {
+    // "Continue with Google": starting it, and Google sending the visitor back.
+    matcher: /^\/auth\/customer\/google(\/callback)?\/?$/,
+    middlewares: [rateLimit({ name: "google-ip", points: 30, duration: 5 * MINUTE, key: byIp })],
+  },
+  {
+    method: ["POST"],
+    matcher: /^\/store\/google-account\/link\/?$/,
+    middlewares: [
+      authenticate("customer", ["bearer"], { allowUnregistered: true }),
+      rateLimit({ name: "google-link-ip", points: 10, duration: HOUR, key: byIp }),
     ],
   },
   {
@@ -173,6 +189,9 @@ export default defineMiddlewares({
     body("/admin/cms/reviews", CreateReview),
     body("/admin/cms/review-order", Reorder),
     body("/admin/cms/reviews/:id", UpdateReview),
+    body("/admin/cms/faq", CreateFaqItem),
+    body("/admin/cms/faq-order", Reorder),
+    body("/admin/cms/faq/:id", UpdateFaqItem),
     body("/admin/cms/settings", UpdateSiteSettings),
     body("/admin/cms/preview-token", CreatePreviewToken),
 

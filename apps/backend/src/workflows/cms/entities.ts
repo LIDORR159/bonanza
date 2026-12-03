@@ -14,6 +14,7 @@ export const CMS_ENTITIES = {
   gallery_item: { singular: "GalleryItem", plural: "GalleryItems" },
   team_member: { singular: "TeamMember", plural: "TeamMembers" },
   review: { singular: "Review", plural: "Reviews" },
+  faq_item: { singular: "FaqItem", plural: "FaqItems" },
 } as const
 
 export type CmsEntity = keyof typeof CMS_ENTITIES
@@ -27,6 +28,7 @@ export const CMS_CHANGED_EVENT = "cms.changed"
  */
 const SUMMARY_FIELDS = [
   "title",
+  "question",
   "label",
   "key",
   "store_name",

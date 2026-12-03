@@ -1,11 +1,11 @@
 "use client"
 
 import { Link } from "@/components/ui/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { LiveSearch } from "@/components/search/live-search"
+import { useEffect, useState } from "react"
 import { useCart } from "@/components/cart/cart-context"
 import { CartIcon, CloseIcon, SearchIcon, UserIcon } from "@/components/ui/icons"
-import { useLocalePath, useT } from "@/components/i18n/locale-provider"
+import { useT } from "@/components/i18n/locale-provider"
 
 const iconButton =
   "relative inline-flex size-11 items-center justify-center rounded-md text-mist-200 " +
@@ -15,16 +15,12 @@ const iconButton =
 export function HeaderActions() {
   const t = useT()
   const { count } = useCart()
-  const router = useRouter()
-  const localize = useLocalePath()
   const [searchOpen, setSearchOpen] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!searchOpen) {
       return
     }
-    inputRef.current?.focus()
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setSearchOpen(false)
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
@@ -73,39 +69,20 @@ export function HeaderActions() {
           id="site-search"
           className="absolute inset-x-0 top-full border-b border-ink-600 bg-ink-900/98 backdrop-blur animate-fade"
         >
-          <form
-            role="search"
-            className="container-site flex items-center gap-3 py-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              const query = inputRef.current?.value.trim()
-              setSearchOpen(false)
-              router.push(
-                localize(query ? `/products?q=${encodeURIComponent(query)}` : "/products")
-              )
-            }}
-          >
-            <SearchIcon className="shrink-0 text-mist-400" />
-            <label htmlFor="site-search-input" className="sr-only">
-              {t.nav.search}
-            </label>
-            <input
-              ref={inputRef}
-              id="site-search-input"
-              type="search"
-              name="q"
-              placeholder={t.nav.searchPlaceholder}
-              autoComplete="off"
-              enterKeyHint="search"
-              className="h-11 w-full bg-transparent text-lg text-paper placeholder:text-mist-400 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="h-10 shrink-0 rounded-md bg-paper px-5 text-sm font-semibold text-ink-950 hover:bg-white"
-            >
-              {t.nav.search}
-            </button>
-          </form>
+          <div className="container-site py-4">
+            <div className="max-w-3xl">
+              <LiveSearch
+                id="site-search-input"
+                layout="inline"
+                label={t.nav.search}
+                placeholder={t.nav.searchPlaceholder}
+                autoFocus
+                onNavigate={() => setSearchOpen(false)}
+                formClassName="flex items-center gap-3"
+                inputClassName="h-11 w-full bg-transparent text-lg text-paper placeholder:text-mist-400 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              />
+            </div>
+          </div>
         </div>
       )}
     </>

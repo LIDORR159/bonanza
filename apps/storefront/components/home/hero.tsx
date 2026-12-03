@@ -13,7 +13,10 @@ const isExternal = (url: string) => /^https?:\/\//.test(url)
 
 /**
  * The opening section: a large headline, one line of copy and the two main
- * actions on the reading side, a framed photograph on the other.
+ * actions on the reading side, over a photograph that fills most of the
+ * section and dissolves into the background under the text (the fades are in
+ * globals.css). On phones the photograph fills the top and the text sits over
+ * its lower edge.
  *
  * The first action is normally the booking link, which leaves the site, so it
  * opens in a new tab. When a product rail directly follows the hero, its cards
@@ -42,26 +45,40 @@ export function Hero({
   return (
     <>
       <section className="grain relative isolate overflow-hidden bg-ink-900">
-        {/* Light falling on the photograph's side, fading into the page colour. */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(55%_65%_at_22%_40%,rgb(255_255_255/0.1),transparent_70%),linear-gradient(180deg,transparent_60%,var(--color-ink-950))] ltr:-scale-x-100"
-        />
+        {/* 80% of the width on wide screens, on the side away from the text. On a
+            phone it is kept short, so the buttons stay above the floating
+            buttons on the first screen. */}
+        <div className="relative h-[19rem] animate-fade sm:h-[28rem] lg:absolute lg:inset-y-0 lg:end-0 lg:h-auto lg:w-[80%]">
+          <Image
+            src={section.image_url || DEFAULT_IMAGE}
+            alt={section.image_alt ?? ""}
+            fill
+            priority
+            sizes="(min-width: 1024px) 80vw, 100vw"
+            className="object-cover object-[35%_40%]"
+          />
+          <div aria-hidden="true" className="absolute inset-0 bg-black/15" />
+          <div
+            aria-hidden="true"
+            className="hero-fade-side absolute inset-0 max-lg:hidden"
+          />
+          <div aria-hidden="true" className="hero-fade-edges absolute inset-0" />
+        </div>
 
         <div
-          className={`container-site grid items-center gap-10 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-20 ${
-            overlap.length ? "pb-44 sm:pb-52 lg:pb-60" : "pb-14 lg:pb-24"
+          className={`container-site relative z-10 -mt-28 sm:-mt-40 lg:mt-0 lg:flex lg:min-h-[41rem] lg:items-center ${
+            overlap.length ? "pb-44 sm:pb-52 lg:pb-60 lg:pt-20" : "pb-12 lg:py-20"
           }`}
         >
-          <div className="animate-rise">
-            <p className="eyebrow mb-5" dir="ltr">
-              {tagline || t.brand.tagline}
+          <div className="animate-rise lg:max-w-[35rem]">
+            <p className="eyebrow mb-5">
+              <bdi dir="ltr">{tagline || t.brand.tagline}</bdi>
             </p>
             <h1 className="text-[2.6rem] font-black leading-[1.04] sm:text-6xl lg:text-7xl">
               {section.title || t.brand.name}
             </h1>
             {section.subtitle && (
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-mist-300">
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-mist-200">
                 {section.subtitle}
               </p>
             )}
@@ -78,32 +95,12 @@ export function Hero({
                   href={section.secondary_cta.url}
                   size="lg"
                   variant="secondary"
+                  // Readable where it sits over the photograph.
+                  className="bg-ink-950/35"
                 >
                   {section.secondary_cta.label}
                 </ButtonLink>
               )}
-            </div>
-          </div>
-
-          <div className="relative animate-fade">
-            {/* An offset hairline frame behind the photograph. */}
-            <div
-              aria-hidden="true"
-              className="absolute -bottom-3 -end-3 start-6 top-6 rounded-xl border border-ink-500/70"
-            />
-            <div className="relative aspect-[3/2] overflow-hidden rounded-xl border border-ink-600 bg-ink-850 shadow-raised">
-              <Image
-                src={section.image_url || DEFAULT_IMAGE}
-                alt={section.image_alt ?? ""}
-                fill
-                priority
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-ink-950/55 via-transparent to-transparent"
-              />
             </div>
           </div>
         </div>

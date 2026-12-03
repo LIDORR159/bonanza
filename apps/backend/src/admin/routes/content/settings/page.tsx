@@ -13,8 +13,8 @@ const SAVED_FIELDS = [
   "store_name", "tagline", "title_template", "default_meta_title", "default_meta_description",
   "default_og_image_url", "contact_phone", "contact_whatsapp", "contact_email", "address",
   "opening_hours", "booking_url", "map_embed_url", "map_link_url", "google_reviews_url",
-  "google_rating", "google_review_count", "instagram_url", "facebook_url", "tiktok_url",
-  "youtube_url", "newsletter_enabled", "free_shipping_threshold",
+  "google_rating", "google_review_count", "shop_announcement", "instagram_url", "facebook_url",
+  "tiktok_url", "youtube_url", "newsletter_enabled", "free_shipping_threshold",
 ] as const
 
 /**
@@ -70,6 +70,7 @@ const SiteSettingsPage = () => {
     { name: "google_reviews_url", label: s("googleReviewsUrl"), hint: s("googleReviewsUrlHint"), type: "url" },
     { name: "google_rating", label: s("googleRating"), hint: s("googleRatingHint"), type: "number" },
     { name: "google_review_count", label: s("googleReviewCount"), type: "number" },
+    { name: "shop_announcement", label: s("shopAnnouncement"), hint: s("shopAnnouncementHint") },
     { name: "instagram_url", label: "Instagram", type: "url" },
     { name: "facebook_url", label: "Facebook", type: "url" },
     { name: "tiktok_url", label: "TikTok", type: "url" },

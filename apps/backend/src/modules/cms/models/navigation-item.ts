@@ -2,8 +2,9 @@ import { model } from "@medusajs/framework/utils"
 import { NAVIGATION_LINK_TYPES, NAVIGATION_MENUS } from "../constants"
 
 /**
- * One entry of the header or footer menu. Entries may be nested one level
- * through `parent_id`.
+ * One entry of a menu: the barbershop site's header or footer, or the shop's
+ * (`shop_header`, `shop_footer`). Entries may be nested one level through
+ * `parent_id`.
  */
 const NavigationItem = model
   .define("navigation_item", {

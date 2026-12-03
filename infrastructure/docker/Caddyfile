@@ -1,8 +1,9 @@
 # BONANZA reverse proxy.
 #
-# Three hostnames, one job each:
+# Four hostnames:
 #
-#   STOREFRONT_HOST   the shop                      -> storefront:8000
+#   STOREFRONT_HOST   the barbershop site           -> storefront:8000
+#   SHOP_HOST         the shop                      -> storefront:8000
 #   API_HOST          the public part of the API    -> medusa-server:9000
 #   DASHBOARD_HOST    the admin dashboard and API   -> medusa-server:9000
 #
@@ -18,11 +19,15 @@
 #                       certificate per hostname. "internal": certificates
 #                       from Caddy's own authority, for a trial on a
 #                       development machine.
-#   STOREFRONT_WWW_HOST optional second name of the shop; it only redirects.
+#   STOREFRONT_WWW_HOST optional second name of the site; it only redirects.
+#
+# The site and the shop are one Next.js app. It tells them apart by the
+# hostname (apps/storefront/proxy.ts), so both names go to the same container
+# with the hostname passed through unchanged.
 #
 # Check a change before using it:
 #   docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
-#     -e SITE_SCHEME=http -e STOREFRONT_HOST=shop.example.com \
+#     -e SITE_SCHEME=http -e STOREFRONT_HOST=example.com -e SHOP_HOST=shop.example.com \
 #     -e API_HOST=api.example.com -e DASHBOARD_HOST=dashboard.example.com \
 #     caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
 {
@@ -124,7 +129,7 @@
 
 # ── Storefront ───────────────────────────────────────────────────────────────
 
-{$SITE_SCHEME:http}://{$STOREFRONT_HOST:storefront.invalid} {
+{$SITE_SCHEME:http}://{$STOREFRONT_HOST:storefront.invalid}, {$SITE_SCHEME:http}://{$SHOP_HOST:shop.invalid} {
 	import base
 	import tls_{$CADDY_TLS:public}
 

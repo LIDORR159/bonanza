@@ -82,4 +82,29 @@ await sharp({ create: { width: 1200, height: 630, channels: 4, background: "#0d0
   .jpeg({ quality: 88 })
   .toFile(join(out, "og-default.jpg"))
 
+// ── The shop ─────────────────────────────────────────────────────────────
+// "logos/logo shop.png" is the shop's lockup (BARBERSHOP & SHOP), shown in the
+// middle of the shop's header and in its footer. "logos/small logo.png" is
+// the small mark (the B and the pole): the shop's icon.
+const shopLockup = await sharp(join(root, "logos/logo shop.png")).trim().toBuffer()
+for (const size of [360, 720]) {
+  await sharp(shopLockup)
+    .resize({ width: size })
+    .webp({ quality: 92, alphaQuality: 100 })
+    .toFile(join(out, `shop-lockup-${size}.webp`))
+}
+const shopMark = await sharp(join(root, "logos/small logo.png")).trim().toBuffer()
+await sharp(shopMark).resize({ height: 160 }).webp({ quality: 92 }).toFile(join(out, "shop-mark.webp"))
+const shopIcon = async (size, file) => {
+  const inner = Math.round(size * 0.74)
+  const mark = await sharp(shopMark).resize({ height: inner, width: inner, fit: "inside" }).toBuffer()
+  await sharp({ create: { width: size, height: size, channels: 4, background: "#0d0e0f" } })
+    .composite([{ input: mark, gravity: "center" }])
+    .png()
+    .toFile(file)
+}
+await shopIcon(192, join(out, "shop-icon-192.png"))
+await shopIcon(512, join(out, "shop-icon-512.png"))
+await shopIcon(180, join(out, "shop-apple-icon.png"))
+
 console.log(`Brand assets written to ${out}`)

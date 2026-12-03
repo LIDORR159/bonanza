@@ -19,8 +19,8 @@ import { parseAddress, type FormState } from "./customer"
  */
 
 const refresh = () => {
-  revalidatePath("/[locale]/checkout", "page")
-  revalidatePath("/[locale]/cart", "page")
+  revalidatePath("/[locale]/shop/checkout", "page")
+  revalidatePath("/[locale]/shop/cart", "page")
 }
 
 /** Step 1: email and addresses. */
@@ -211,7 +211,7 @@ export async function checkPayment(): Promise<PaymentCheck> {
     const result = await sdk.store.cart.complete(cartId, {}, await authHeaders())
     if (result.type === "order") {
       await clearCartId()
-      revalidatePath("/[locale]/cart", "page")
+      revalidatePath("/[locale]/shop/cart", "page")
       return { status: "paid", orderId: result.order.id }
     }
     return { status: "pending" }

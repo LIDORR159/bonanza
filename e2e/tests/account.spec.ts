@@ -16,7 +16,7 @@ test.describe.serial("customer account", () => {
     // A weak password and a bad phone are refused with messages by the fields.
     await page.getByLabel("שם פרטי").fill("נועם")
     await page.getByLabel("שם משפחה").fill("לוי")
-    await page.getByLabel("אימייל").fill(email)
+    await page.getByLabel("אימייל", { exact: true }).fill(email)
     await page.getByLabel("טלפון נייד").fill("123")
     await page.getByLabel("סיסמה").fill("short")
     await page.getByRole("button", { name: "פתיחת חשבון" }).click()
@@ -36,7 +36,7 @@ test.describe.serial("customer account", () => {
     await page.goto("/account/register")
     await page.getByLabel("שם פרטי").fill("אחר")
     await page.getByLabel("שם משפחה").fill("אחר")
-    await page.getByLabel("אימייל").fill(email)
+    await page.getByLabel("אימייל", { exact: true }).fill(email)
     await page.getByLabel("סיסמה").fill("Another-pass-999")
     await page.getByRole("button", { name: "פתיחת חשבון" }).click()
     await expect(page.getByText("כבר קיים חשבון עם כתובת האימייל הזו.")).toBeVisible()
@@ -44,7 +44,7 @@ test.describe.serial("customer account", () => {
 
   test("a wrong password is refused; the right one signs in", async ({ page }) => {
     await page.goto("/account/login")
-    await page.getByLabel("אימייל").fill(email)
+    await page.getByLabel("אימייל", { exact: true }).fill(email)
     await page.getByLabel("סיסמה").fill("wrong-password")
     await page.getByRole("button", { name: "כניסה" }).click()
     await expect(page.getByText("האימייל או הסיסמה שגויים.")).toBeVisible()
@@ -56,7 +56,7 @@ test.describe.serial("customer account", () => {
 
   test("profile, address book, and an order placed while signed in", async ({ page }) => {
     await page.goto("/account/login")
-    await page.getByLabel("אימייל").fill(email)
+    await page.getByLabel("אימייל", { exact: true }).fill(email)
     await page.getByLabel("סיסמה").fill(PASSWORD)
     await page.getByRole("button", { name: "כניסה" }).click()
     await expect(page.getByText("שלום, נועם")).toBeVisible()
@@ -85,7 +85,7 @@ test.describe.serial("customer account", () => {
     // Checkout starts from the saved address and the account's email.
     await addToCart(page, "barbera-matte-clay")
     await page.goto("/checkout")
-    await expect(page.getByLabel("אימייל")).toHaveValue(email)
+    await expect(page.getByLabel("אימייל", { exact: true })).toHaveValue(email)
     await expect(page.getByLabel("רחוב ומספר בית")).toHaveValue("דיזנגוף 99")
     await expect(page.getByLabel("טלפון נייד")).toHaveValue("052-7654321")
     await page.getByRole("button", { name: "המשך לבחירת משלוח" }).click()
@@ -109,7 +109,7 @@ test.describe.serial("customer account", () => {
 
   test("signing out ends the session", async ({ page }) => {
     await page.goto("/account/login")
-    await page.getByLabel("אימייל").fill(email)
+    await page.getByLabel("אימייל", { exact: true }).fill(email)
     await page.getByLabel("סיסמה").fill(PASSWORD)
     await page.getByRole("button", { name: "כניסה" }).click()
     await page.getByRole("button", { name: "יציאה" }).click()
@@ -124,7 +124,7 @@ test.describe.serial("customer account", () => {
     await page.getByRole("link", { name: "שכחתי סיסמה" }).click()
     // Wait for the new page: the sign-in page has an email field too.
     await expect(page.getByRole("heading", { name: "איפוס סיסמה" })).toBeVisible()
-    await page.getByLabel("אימייל").fill(email)
+    await page.getByLabel("אימייל", { exact: true }).fill(email)
     await page.getByRole("button", { name: "שליחת קישור לאיפוס" }).click()
     await expect(page.getByText("אם הכתובת רשומה אצלנו")).toBeVisible()
 
@@ -146,7 +146,7 @@ test.describe.serial("customer account", () => {
 
     // The old password no longer works; the new one does.
     await page.goto("/account/login")
-    await page.getByLabel("אימייל").fill(email)
+    await page.getByLabel("אימייל", { exact: true }).fill(email)
     await page.getByLabel("סיסמה").fill(PASSWORD)
     await page.getByRole("button", { name: "כניסה" }).click()
     await expect(page.getByText("האימייל או הסיסמה שגויים.")).toBeVisible()
@@ -159,7 +159,7 @@ test.describe.serial("customer account", () => {
     page,
   }) => {
     await page.goto("/account/forgot-password")
-    await page.getByLabel("אימייל").fill(uniqueEmail("nobody"))
+    await page.getByLabel("אימייל", { exact: true }).fill(uniqueEmail("nobody"))
     await page.getByRole("button", { name: "שליחת קישור לאיפוס" }).click()
     await expect(page.getByText("אם הכתובת רשומה אצלנו")).toBeVisible()
   })
@@ -182,7 +182,7 @@ test("one customer cannot open another customer's order", async ({ browser }) =>
   await pageB.goto("/account/register")
   await pageB.getByLabel("שם פרטי").fill("אורח")
   await pageB.getByLabel("שם משפחה").fill("אחר")
-  await pageB.getByLabel("אימייל").fill(uniqueEmail("other"))
+  await pageB.getByLabel("אימייל", { exact: true }).fill(uniqueEmail("other"))
   await pageB.getByLabel("סיסמה").fill(PASSWORD)
   await pageB.getByRole("button", { name: "פתיחת חשבון" }).click()
   await expect(pageB).toHaveURL(/\/account$/)

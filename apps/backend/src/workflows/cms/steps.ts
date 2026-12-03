@@ -21,11 +21,12 @@ export type SaveCmsRecordInput = {
 
 /**
  * Records that have a position in an ordered list, with the fields that say
- * which list a record belongs to: a service is ordered within its group, a
- * menu link within its menu and parent, a banner within its placement.
+ * which list a record belongs to: a home page section is ordered within its
+ * surface, a service within its group, a menu link within its menu and
+ * parent, a banner within its placement.
  */
 const ORDERED_WITHIN: Partial<Record<CmsEntity, string[]>> = {
-  homepage_section: [],
+  homepage_section: ["surface"],
   banner: ["placement"],
   navigation_item: ["menu", "parent_id"],
   service_group: [],
@@ -33,6 +34,7 @@ const ORDERED_WITHIN: Partial<Record<CmsEntity, string[]>> = {
   gallery_item: [],
   team_member: [],
   review: [],
+  faq_item: [],
 }
 
 export const saveCmsRecordStep = createStep(

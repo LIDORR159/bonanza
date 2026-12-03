@@ -31,6 +31,8 @@ const SiteSetting = model.define("site_setting", {
   /** The overall Google score, e.g. 4.9. Entered by hand. */
   google_rating: model.float().nullable(),
   google_review_count: model.number().nullable(),
+  /** The line in the shop's top bar, e.g. free shipping and pickup. */
+  shop_announcement: model.text().translatable().nullable(),
   instagram_url: model.text().nullable(),
   facebook_url: model.text().nullable(),
   tiktok_url: model.text().nullable(),

@@ -16,7 +16,19 @@ export const SECTION_TYPES = [
   "pricing",
   "gallery",
   "reviews",
+  "shop_hero",
+  "product_slider",
+  "product_tabs",
+  "faq",
+  "promises",
 ] as const
+
+/** The two home pages: the barbershop site's and the shop's. */
+export const SURFACES = ["site", "shop"] as const
+export type Surface = (typeof SURFACES)[number]
+
+/** A product tabs section shows at most this many tabs. */
+export const MAX_PRODUCT_TABS = 3
 
 export const PRODUCT_SOURCES = ["newest", "on_sale", "tag", "category", "collection", "brand"] as const
 
@@ -29,7 +41,7 @@ export const BANNER_PLACEMENTS = [
 
 export const REVIEW_SOURCES = ["google", "other"] as const
 
-export const NAVIGATION_MENUS = ["header", "footer"] as const
+export const NAVIGATION_MENUS = ["header", "footer", "shop_header", "shop_footer"] as const
 export const LINK_TYPES = ["custom", "category", "page", "brand"] as const
 
 /** Published now, published later, or not published. */

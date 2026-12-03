@@ -93,7 +93,8 @@ In direct mode nothing stands in front of the dashboard hostname except Medusa's
 
 | Hostname | Goes to | Rules |
 |---|---|---|
-| `STOREFRONT_HOST` | `storefront` | `/api/revalidate` answers 404 from outside; the backend calls it over the private network. Request bodies up to 2 MB. |
+| `STOREFRONT_HOST` | `storefront` | The barbershop site. `/api/revalidate` answers 404 from outside; the backend calls it over the private network. Request bodies up to 2 MB. |
+| `SHOP_HOST` | `storefront` | The shop, with the same rules. The storefront serves the shop's pages on this name and redirects store addresses on `STOREFRONT_HOST` here (`apps/storefront/proxy.ts`). |
 | `API_HOST` | `medusa-server` | An allowlist. Passed on: `/health`, `/store/*`, `/auth/customer/*`, `/auth/session`, `/auth/token/refresh`, `/hooks/*`, `/static/*`, `/dev-gateway/pay/*`. Everything else answers 404, including `/admin*`, `/app*` and `/auth/user/*`. Bodies up to 2 MB. |
 | `DASHBOARD_HOST` | `medusa-server` | `/` redirects to `/app`. `/store*`, `/hooks*` and `/dev-gateway*` answer 404. Bodies up to 10 MB, and up to 100 MB on `/admin/uploads` (the backend accepts 12 files of 8 MB and checks each file itself). |
 | `STOREFRONT_WWW_HOST` (optional) | redirect | Plain HTTP only; redirects to `https://STOREFRONT_HOST`. |
@@ -168,14 +169,16 @@ This uses the `direct` profile with certificates from Caddy's own authority, on 
    CADDY_TLS=internal
    DIRECT_HTTP_BIND=127.0.0.1:18081
    DIRECT_HTTPS_BIND=127.0.0.1:18443
-   STOREFRONT_HOST=shop.bonanza.test
+   STOREFRONT_HOST=bonanza.test
+   SHOP_HOST=shop.bonanza.test
    API_HOST=api.bonanza.test
    DASHBOARD_HOST=dashboard.bonanza.test
-   STOREFRONT_URL=https://shop.bonanza.test:18443
+   STOREFRONT_URL=https://bonanza.test:18443
+   SHOP_URL=https://shop.bonanza.test:18443
    MEDUSA_BACKEND_URL=https://api.bonanza.test:18443
-   STORE_CORS=https://shop.bonanza.test:18443
+   STORE_CORS=https://bonanza.test:18443
    ADMIN_CORS=https://dashboard.bonanza.test:18443
-   AUTH_CORS=https://shop.bonanza.test:18443,https://dashboard.bonanza.test:18443
+   AUTH_CORS=https://bonanza.test:18443,https://dashboard.bonanza.test:18443
    ```
 
 3. Use a project name of its own for every command, so nothing is confused with a stack called `bonanza`, then follow [First start](#first-start):

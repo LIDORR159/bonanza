@@ -8,6 +8,7 @@ const TABS = [
   { to: "/content/gallery", key: "gallery" },
   { to: "/content/team", key: "team" },
   { to: "/content/reviews", key: "reviews" },
+  { to: "/content/faq", key: "faq" },
   { to: "/content/banners", key: "banners" },
   { to: "/content/pages", key: "pages" },
   { to: "/content/navigation", key: "navigation" },

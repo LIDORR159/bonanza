@@ -16,6 +16,7 @@ import {
   createProductsWorkflow,
   createPromotionsWorkflow,
   createShippingOptionsWorkflow,
+  updateProductCategoriesWorkflow,
   updateRegionsWorkflow,
   uploadFilesWorkflow,
 } from "@medusajs/medusa/core-flows"
@@ -37,9 +38,9 @@ import { seedTranslations, type Translated } from "./translations"
 /**
  * Demo data for development and testing: a sample price list, gallery, team
  * and reviews, placeholder contact details, invented brands and products with
- * generated images, placeholder shipping prices, a sale, a discount code,
- * banners and placeholder page text, with draft English and Arabic
- * translations. It also attaches the development payment provider to the
+ * generated images, category pictures for the shop's menu, placeholder
+ * shipping prices, a sale, a discount code, banners, placeholder page text and
+ * the shop's questions published, with draft English and Arabic translations. It also attaches the development payment provider to the
  * region.
  *
  *   pnpm exec medusa exec ./src/scripts/seed-demo.ts
@@ -49,6 +50,18 @@ import { seedTranslations, type Translated } from "./translations"
  */
 
 const FREE_SHIPPING_THRESHOLD = 399
+
+/** The demo picture each category shows in the shop's menu, by category handle. */
+const MENU_IMAGES: Record<string, string> = {
+  clippers: "clipper-silver",
+  trimmers: "trimmer-gold",
+  shavers: "shaver-silver",
+  scissors: "scissors-silver",
+  styling: "jar-red",
+  "beard-care": "dropper-gold",
+  accessories: "comb-silver",
+  "professional-equipment": "chair-silver",
+}
 const DEV_PAYMENT_PROVIDER = "pp_dev-hosted_dev"
 
 const PLACEHOLDER_NOTICE =
@@ -80,8 +93,9 @@ export default async function seedDemo(args: ExecArgs) {
     )
   }
 
-  // Categories, tags, home page sections, menus and draft pages.
-  await seedContent(args)
+  // Categories, tags, home page sections, menus, draft pages, and the shop's
+  // questions, published here so the shop has something to show.
+  await seedContent(args, { publishFaq: true })
 
   // Sample price list, gallery, team, reviews and contact details.
   await seedDemoSite(container)
@@ -98,7 +112,7 @@ export default async function seedDemo(args: ExecArgs) {
 
   // ── Lookups ───────────────────────────────────────────────────────────────
   const [{ data: categories }, { data: tags }, { data: salesChannels }] = await Promise.all([
-    query.graph({ entity: "product_category", fields: ["id", "handle"] }),
+    query.graph({ entity: "product_category", fields: ["id", "handle", "metadata"] }),
     query.graph({ entity: "product_tag", fields: ["id", "value"] }),
     query.graph({ entity: "sales_channel", fields: ["id"] }),
   ])
@@ -144,6 +158,24 @@ export default async function seedDemo(args: ExecArgs) {
     },
   })
   const imageUrl = new Map(imageNames.map((name, index) => [name, uploaded[index].url]))
+
+  // ── Category pictures ─────────────────────────────────────────────────────
+  // The shop's menu and category tiles show `metadata.menu_image`. A category
+  // that already has one keeps it.
+  for (const [handle, picture] of Object.entries(MENU_IMAGES)) {
+    const category = categories.find((candidate) => candidate.handle === handle)
+    const url = imageUrl.get(picture)
+    if (!category || !url || category.metadata?.menu_image) {
+      continue
+    }
+    await updateProductCategoriesWorkflow(container).run({
+      input: {
+        selector: { id: category.id },
+        // Category metadata is replaced as a whole, so the other keys are sent too.
+        update: { metadata: { ...(category.metadata ?? {}), menu_image: url } },
+      },
+    })
+  }
 
   // ── Brands ────────────────────────────────────────────────────────────────
   // Looked up first so the script can be run again after a failed attempt.
@@ -502,6 +534,18 @@ export default async function seedDemo(args: ExecArgs) {
       title: "עמוד טיוטה לדוגמה",
       body: "העמוד הזה במצב טיוטה ואינו נגיש לגולשים.",
       status: "draft",
+    })
+  }
+
+  // Exists to show, and to test, that a draft question stays off the shop.
+  const questions = await cms.listFaqItems({}, { select: ["question", "rank"], take: 500 })
+  const draftQuestion = "שאלה בטיוטה לדוגמה"
+  if (!questions.some((item) => item.question === draftQuestion)) {
+    await cms.createFaqItems({
+      question: draftQuestion,
+      answer: "השאלה הזאת במצב טיוטה ואינה מוצגת בחנות.",
+      status: "draft",
+      rank: questions.reduce((last, item) => Math.max(last, item.rank), -10) + 10,
     })
   }
 

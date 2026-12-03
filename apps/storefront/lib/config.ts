@@ -11,6 +11,18 @@ const trimSlash = (url: string) => url.replace(/\/$/, "")
 /** Public address of this storefront. Used for canonical links and the sitemap. */
 export const SITE_URL = trimSlash(process.env.SITE_URL || "http://localhost:8000")
 
+/**
+ * Public address of the shop when it has its own, such as
+ * https://shop.example.com (locally http://shop.localhost:8000). Left empty,
+ * the shop is served on the site's address: its home page at /shop and the
+ * store pages (/products, /cart, …) under the shop's look. proxy.ts does the
+ * routing either way.
+ */
+export const SHOP_URL = trimSlash(process.env.SHOP_URL || "")
+
+/** Where the shop's pages are reached: its own address, or the site's. */
+export const SHOP_BASE_URL = SHOP_URL || SITE_URL
+
 /** Medusa backend, as reached from the storefront server. */
 export const BACKEND_URL = trimSlash(
   process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"

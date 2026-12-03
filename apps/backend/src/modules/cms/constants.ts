@@ -1,6 +1,7 @@
 import type {
   BannerPlacement,
   HomepageSectionType,
+  HomepageSurface,
   NavigationLinkType,
   NavigationMenu,
   ProductSourceType,
@@ -40,7 +41,19 @@ export const HOMEPAGE_SECTION_TYPES = exhaustive<HomepageSectionType>()([
   "pricing",
   "gallery",
   "reviews",
+  "shop_hero",
+  "product_slider",
+  "product_tabs",
+  "faq",
+  "promises",
 ])
+
+/** Which site a home page section belongs to. Sections created without one are the barbershop's. */
+export const HOMEPAGE_SURFACES = exhaustive<HomepageSurface>()(["site", "shop"])
+export const DEFAULT_SURFACE: HomepageSurface = "site"
+
+/** A `product_tabs` section shows at most this many tabs. */
+export const MAX_PRODUCT_TABS = 3
 
 export const PRODUCT_SOURCE_TYPES = exhaustive<ProductSourceType>()([
   "collection",
@@ -58,7 +71,12 @@ export const BANNER_PLACEMENTS = exhaustive<BannerPlacement>()([
   "announcement",
 ])
 
-export const NAVIGATION_MENUS = exhaustive<NavigationMenu>()(["header", "footer"])
+export const NAVIGATION_MENUS = exhaustive<NavigationMenu>()([
+  "header",
+  "footer",
+  "shop_header",
+  "shop_footer",
+])
 
 export const NAVIGATION_LINK_TYPES = exhaustive<NavigationLinkType>()([
   "custom",

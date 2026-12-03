@@ -79,3 +79,7 @@ backups/
 # Saved web pages dropped in as references can carry account data; keep them local
 photos-examples/*.html
 photos-examples/*_files/
+
+# Working files of the local Docker trial (scripts/docker-local.mjs): generated
+# secrets, image tags and Caddy's local certificate
+infrastructure/docker/local/

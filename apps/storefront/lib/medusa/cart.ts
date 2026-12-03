@@ -38,8 +38,8 @@ const stockOrGeneric = (error: unknown, t: Dictionary): string => {
 }
 
 async function result(): Promise<CartActionResult> {
-  revalidatePath("/[locale]/cart", "page")
-  revalidatePath("/[locale]/checkout", "page")
+  revalidatePath("/[locale]/shop/cart", "page")
+  revalidatePath("/[locale]/shop/checkout", "page")
   return {
     ok: true,
     count: cartItemCount(await retrieveCart("id,items.quantity,completed_at")),
@@ -139,8 +139,8 @@ export async function applyPromoCode(
         await authHeaders()
       )
       if ((updated.promotions ?? []).some((promotion) => promotion.code === code)) {
-        revalidatePath("/[locale]/cart", "page")
-        revalidatePath("/[locale]/checkout", "page")
+        revalidatePath("/[locale]/shop/cart", "page")
+        revalidatePath("/[locale]/shop/checkout", "page")
         return { status: "success", message: t.cart.promoApplied(code) }
       }
     } catch {
@@ -164,6 +164,6 @@ export async function removePromoCode(code: string): Promise<void> {
     {},
     await authHeaders()
   )
-  revalidatePath("/[locale]/cart", "page")
-  revalidatePath("/[locale]/checkout", "page")
+  revalidatePath("/[locale]/shop/cart", "page")
+  revalidatePath("/[locale]/shop/checkout", "page")
 }

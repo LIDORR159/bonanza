@@ -50,7 +50,7 @@ const NavigationPage = () => {
       options: LINK_TYPES.map((type) => ({ value: type, label: t(`bonanza.navigation.linkTypes.${type}`) })),
     },
     {
-      name: "url", label: t("bonanza.fields.url"), type: "url", hint: t("bonanza.fields.urlHint"),
+      name: "url", label: t("bonanza.fields.url"), type: "url", hint: t("bonanza.fields.linkHint"),
       when: (values) => values.link_type === "custom",
     },
     {

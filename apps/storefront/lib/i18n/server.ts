@@ -1,4 +1,5 @@
 import "server-only"
+import { AsyncLocalStorage } from "node:async_hooks"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { DEFAULT_LOCALE, LOCALE_SETTINGS, isLocale, type Locale } from "../config"
@@ -18,12 +19,20 @@ import { alternatePaths, getDictionary, localePath, type Dictionary } from "./in
  */
 const holder = cache(() => ({ locale: DEFAULT_LOCALE as Locale }))
 
+/** Route handlers run outside a render; they set the language with `runWithLocale`. */
+const scoped = new AsyncLocalStorage<Locale>()
+
 export function setRequestLocale(locale: Locale): void {
   holder().locale = locale
 }
 
+/** Runs `task` with `getLocale()` answering `locale`, for route handlers. */
+export function runWithLocale<T>(locale: Locale, task: () => T): T {
+  return scoped.run(locale, task)
+}
+
 export function getLocale(): Locale {
-  return holder().locale
+  return scoped.getStore() ?? holder().locale
 }
 
 /** The interface texts in the language of the page being rendered. */

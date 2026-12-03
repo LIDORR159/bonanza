@@ -45,6 +45,7 @@ export function CatalogFilters({
   const form = (idPrefix: string) => (
     <form action={basePath} method="get" className="space-y-7">
       {params.q && <input type="hidden" name="q" value={params.q} />}
+      {params.tag && <input type="hidden" name="tag" value={params.tag} />}
 
       <fieldset>
         <legend className="mb-2.5 text-sm font-semibold text-paper">
@@ -174,6 +175,7 @@ export function CatalogFilters({
           <Link
             href={catalogHref(basePath, params, {
               brand: null,
+              tag: null,
               min: null,
               max: null,
               sale: null,

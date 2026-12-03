@@ -184,9 +184,12 @@ export function ShippingForm({
 export function PaymentForm({
   available,
   isTest,
+  payAtPickup,
 }: {
   available: boolean
   isTest: boolean
+  /** The order is paid at the barbershop on pickup: no payment page. */
+  payAtPickup: boolean
 }) {
   const t = useT()
   const { state, action, onSubmit, pending } = useFormAction(startPayment, idle)
@@ -197,15 +200,23 @@ export function PaymentForm({
 
   return (
     <form action={action} onSubmit={onSubmit} className="space-y-5">
-      <h2 className="text-xl">{t.checkout.paymentTitle}</h2>
-      <p className="text-mist-300">{t.checkout.paymentRedirect}</p>
+      <h2 className="text-xl">
+        {payAtPickup ? t.checkout.payAtPickupTitle : t.checkout.paymentTitle}
+      </h2>
+      <p className="text-mist-300">
+        {payAtPickup ? t.checkout.payAtPickupText : t.checkout.paymentRedirect}
+      </p>
       {isTest && <FormMessage tone="info">{t.checkout.devPaymentNote}</FormMessage>}
       {state.status === "error" && (
         <FormMessage tone="error">{state.message}</FormMessage>
       )}
       <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
-        <LockIcon className="size-5" />
-        {pending ? t.checkout.processing : t.checkout.placeOrder}
+        {!payAtPickup && <LockIcon className="size-5" />}
+        {pending
+          ? t.checkout.processing
+          : payAtPickup
+            ? t.checkout.placePickupOrder
+            : t.checkout.placeOrder}
       </Button>
       <p className="text-sm text-mist-400">
         {t.checkout.termsNote}{" "}

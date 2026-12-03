@@ -250,21 +250,30 @@ function AccessibilityMenu() {
 
 export function FloatingActions({
   settings,
+  variant = "site",
 }: {
   settings: Pick<StoreSiteSettings, "contact_whatsapp" | "contact_phone" | "booking_url">
+  /**
+   * The shop keeps accessibility and WhatsApp, worded as a question about a
+   * product, and leaves booking to its header.
+   */
+  variant?: "site" | "shop"
 }) {
   const t = useT()
   const { dir } = LOCALE_SETTINGS[useLocale()]
+  const shop = variant === "shop"
   const whatsapp = whatsappUrl(
     settings.contact_whatsapp || settings.contact_phone,
-    t.contact.whatsappMessage
+    shop ? t.shop.productQuestionMessage : t.contact.whatsappMessage
   )
+  const whatsappText = shop ? t.shop.productQuestion : t.contact.whatsappCta
+  const whatsappLabel = shop ? t.shop.productQuestionLabel : t.contact.whatsappLabel
   const pill =
     "inline-flex h-12 items-center gap-2 rounded-full bg-whatsapp px-5 text-[0.95rem] font-bold text-ink-950 shadow-raised transition hover:brightness-110 max-[359px]:px-3.5"
 
   return (
     <>
-      {settings.booking_url && (
+      {settings.booking_url && !shop && (
         <a
           href={settings.booking_url}
           target="_blank"
@@ -289,18 +298,23 @@ export function FloatingActions({
             href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={t.contact.whatsappLabel}
+            aria-label={whatsappLabel}
             className={pill}
             dir={dir}
           >
             <WhatsAppIcon className="size-5.5" />
-            <span className="max-[359px]:sr-only">{t.contact.whatsappCta}</span>
+            <span className="max-[359px]:sr-only">{whatsappText}</span>
           </a>
         ) : (
           // No number set yet: lead to the contact details in the footer.
-          <Link href="/#contact" aria-label={t.contact.title} className={pill} dir={dir}>
+          <Link
+            href={shop ? "/contact" : "/#contact"}
+            aria-label={shop ? whatsappLabel : t.contact.title}
+            className={pill}
+            dir={dir}
+          >
             <WhatsAppIcon className="size-5.5" />
-            <span className="max-[359px]:sr-only">{t.contact.whatsappCta}</span>
+            <span className="max-[359px]:sr-only">{whatsappText}</span>
           </Link>
         )}
       </div>

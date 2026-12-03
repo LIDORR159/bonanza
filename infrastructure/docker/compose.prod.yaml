@@ -112,6 +112,7 @@ x-backend-depends-on: &backend-depends-on
 x-caddy-environment: &caddy-environment
   CADDY_TLS: ${CADDY_TLS:-public}
   STOREFRONT_HOST: ${STOREFRONT_HOST:?set STOREFRONT_HOST in .env}
+  SHOP_HOST: ${SHOP_HOST:?set SHOP_HOST in .env}
   API_HOST: ${API_HOST:?set API_HOST in .env}
   DASHBOARD_HOST: ${DASHBOARD_HOST:?set DASHBOARD_HOST in .env}
   STOREFRONT_WWW_HOST: ${STOREFRONT_WWW_HOST:-www.invalid}
@@ -152,13 +153,14 @@ services:
     image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     restart: unless-stopped
     # The user and database names are what the ops scripts expect (backup,
-    # restore). Sized for the 2 GB limit below.
+    # restore). Sized for the memory limit below: a quarter of it for shared
+    # buffers, three quarters as the cache estimate (see MEMORY in .env).
     command:
       - postgres
       - -c
-      - shared_buffers=512MB
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}
       - -c
-      - effective_cache_size=1536MB
+      - effective_cache_size=${POSTGRES_EFFECTIVE_CACHE:-1536MB}
       - -c
       - maintenance_work_mem=128MB
       - -c
@@ -182,7 +184,7 @@ services:
     networks:
       - data
     shm_size: 256m
-    mem_limit: 2g
+    mem_limit: ${POSTGRES_MEM_LIMIT:-2g}
     stop_grace_period: 1m
     security_opt: *no-new-privileges
     logging: *logging
@@ -201,7 +203,7 @@ services:
       - --appendfsync
       - everysec
       - --maxmemory
-      - 256mb
+      - ${REDIS_MAXMEMORY:-256mb}
       - --maxmemory-policy
       - noeviction
     volumes:
@@ -215,7 +217,7 @@ services:
       start_interval: 2s
     networks:
       - data
-    mem_limit: 384m
+    mem_limit: ${REDIS_MEM_LIMIT:-384m}
     security_opt: *no-new-privileges
     logging: *logging
 
@@ -244,7 +246,7 @@ services:
     networks:
       - web
       - data
-    mem_limit: 1536m
+    mem_limit: ${MEDUSA_SERVER_MEM_LIMIT:-1536m}
     stop_grace_period: 30s
     cap_drop:
       - ALL
@@ -275,7 +277,7 @@ services:
     networks:
       - web
       - data
-    mem_limit: 1g
+    mem_limit: ${MEDUSA_WORKER_MEM_LIMIT:-1g}
     stop_grace_period: 30s
     cap_drop:
       - ALL
@@ -317,6 +319,8 @@ services:
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: "1"
       SITE_URL: ${STOREFRONT_URL:-https://${STOREFRONT_HOST}}
+      # The shop, served by this same container on its own hostname.
+      SHOP_URL: ${SHOP_URL:-https://${SHOP_HOST}}
       # The Store API, over the private network.
       MEDUSA_BACKEND_URL: http://medusa-server:9000
       # Created by the first migration run, so it cannot be required here:
@@ -339,7 +343,7 @@ services:
       start_interval: 2s
     networks:
       - web
-    mem_limit: 768m
+    mem_limit: ${STOREFRONT_MEM_LIMIT:-768m}
     stop_grace_period: 15s
     cap_drop:
       - ALL

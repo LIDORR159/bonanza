@@ -5,6 +5,7 @@ import { summaryTotals, toCartLine } from "@/lib/cart-view"
 import { formatDate, formatPrice } from "@/lib/format"
 import { getT, intlCode } from "@/lib/i18n/server"
 import type { StoreOrder } from "@/lib/medusa/customer-data"
+import { PAY_AT_PICKUP } from "@/lib/payment"
 
 const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
@@ -17,6 +18,13 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
 export function OrderDetails({ order }: { order: StoreOrder }) {
   const t = getT()
   const lines = (order.items ?? []).map(toCartLine)
+  // Paid at the barbershop on pickup: until staff record the payment, say so
+  // rather than a bare "authorized".
+  const payAtPickup =
+    order.payment_status !== "captured" &&
+    (order.payment_collections ?? []).some((collection) =>
+      (collection.payments ?? []).some((payment) => payment.provider_id === PAY_AT_PICKUP)
+    )
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_24rem]">
       <div className="space-y-8">
@@ -26,7 +34,9 @@ export function OrderDetails({ order }: { order: StoreOrder }) {
           </Fact>
           <Fact label={t.order.date}>{formatDate(order.created_at, intlCode())}</Fact>
           <Fact label={t.order.paymentStatus}>
-            {t.order.statuses.payment[order.payment_status] ?? order.payment_status}
+            {payAtPickup
+              ? t.order.statuses.payment.payAtPickup
+              : (t.order.statuses.payment[order.payment_status] ?? order.payment_status)}
           </Fact>
           <Fact label={t.order.fulfillmentStatus}>
             {t.order.statuses.fulfillment[order.fulfillment_status] ??

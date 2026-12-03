@@ -36,6 +36,7 @@ const ORDER_FIELDS = [
   "*billing_address",
   "*shipping_methods",
   "*payment_collections",
+  "*payment_collections.payments",
 ].join(",")
 
 /** The signed-in customer's orders, newest first. */

@@ -53,7 +53,7 @@ test.describe("checkout", () => {
   }) => {
     await addToCart(page, PRODUCT)
     await page.goto("/checkout")
-    await page.getByLabel("אימייל").fill("not-an-email")
+    await page.getByLabel("אימייל", { exact: true }).fill("not-an-email")
     await page.getByLabel("שם פרטי").fill("דנה")
     await page.getByLabel("שם משפחה").fill("כהן")
     await page.getByLabel("טלפון נייד").fill("12345")

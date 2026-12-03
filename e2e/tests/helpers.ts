@@ -80,7 +80,7 @@ export const shopper = {
 
 /** Fills step 1 of the checkout and moves on to the shipping step. */
 export async function fillCheckoutDetails(page: Page, email: string) {
-  await page.getByLabel("אימייל").fill(email)
+  await page.getByLabel("אימייל", { exact: true }).fill(email)
   await page.getByLabel("שם פרטי").fill(shopper.firstName)
   await page.getByLabel("שם משפחה").fill(shopper.lastName)
   await page.getByLabel("טלפון נייד").fill(shopper.phone)

@@ -1,6 +1,7 @@
 import { MedusaService } from "@medusajs/framework/utils"
 import Banner from "./models/banner"
 import ContentPage from "./models/content-page"
+import FaqItem from "./models/faq-item"
 import GalleryItem from "./models/gallery-item"
 import HomepageSection from "./models/homepage-section"
 import NavigationItem from "./models/navigation-item"
@@ -23,6 +24,7 @@ class CmsModuleService extends MedusaService({
   GalleryItem,
   TeamMember,
   Review,
+  FaqItem,
 }) {}
 
 export default CmsModuleService

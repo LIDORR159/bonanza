@@ -11,6 +11,7 @@
       "gallery": "Gallery",
       "team": "Team",
       "reviews": "Reviews",
+      "faq": "FAQ",
       "translations": "Translations"
     },
     "common": {
@@ -56,6 +57,7 @@
       "secondaryCtaLabel": "Second button text",
       "secondaryCtaUrl": "Second button link",
       "urlHint": "A path on this site such as /products, or a full https:// address.",
+      "linkHint": "A path on this site such as /products, or a full https:// address. In the shop, site: and a path leads to the barbershop site, for example site:/ or site:/#about.",
       "isVisible": "Show on the site",
       "publishAt": "Publish at",
       "publishAtHint": "Leave empty to publish immediately. With a future date, the item appears on its own at that time.",
@@ -105,8 +107,27 @@
         "about": "About",
         "pricing": "Price list",
         "gallery": "Gallery",
-        "reviews": "Reviews"
+        "reviews": "Reviews",
+        "shop_hero": "Shop hero",
+        "product_slider": "Product slider",
+        "product_tabs": "Product tabs",
+        "faq": "Questions and answers",
+        "promises": "Promises (shipping, pickup, payment)"
       },
+      "surfaces": { "site": "Barbershop site", "shop": "Shop" },
+      "surfaceHints": {
+        "site": "The home page of the barbershop site.",
+        "shop": "The home page of the shop, which has its own address. A new section is added to the home page shown here."
+      },
+      "videoUrl": "Video",
+      "videoUrlHint": "Optional. An .mp4 or .webm address: a path on this site or a full https:// address. It plays muted and looping instead of the image, which stays as its poster.",
+      "faqButtonHint": "The button opens a WhatsApp chat with the number in Site settings.",
+      "promises": "Promises",
+      "promisesHint": "One per line, written: title | text. For example: Free shipping over ₪399 | To your home or your workstation.",
+      "tabLabel": "Tab {{number}}: label",
+      "tabLabelHint": "Up to three tabs. A tab without a label is left out. Labels are shown as written, in every language.",
+      "tabSource": "Tab {{number}}: products from",
+      "tabTarget": "Tab {{number}}: target",
       "sources": {
         "collection": "A collection",
         "category": "A category",
@@ -115,7 +136,7 @@
         "newest": "Newest products",
         "on_sale": "Products on sale"
       },
-      "typeHint": "The info strip shows the hours, address and phone from Site settings. The price list, gallery and reviews sections show what their own tabs hold."
+      "typeHint": "The info strip shows the hours, address and phone from Site settings. The price list, gallery, reviews and questions-and-answers sections show what their own tabs hold."
     },
     "banners": {
       "heading": "Banners",
@@ -139,9 +160,14 @@
     },
     "navigation": {
       "heading": "Menus",
-      "description": "Header and footer links. Links to unpublished pages are hidden automatically.",
+      "description": "The links of the barbershop site's header and footer, and of the shop's menu row and footer. Links to unpublished pages are hidden automatically.",
       "add": "Add link",
-      "menus": { "header": "Header", "footer": "Footer" },
+      "menus": {
+        "header": "Header",
+        "footer": "Footer",
+        "shop_header": "Shop: menu row, after the departments",
+        "shop_footer": "Shop: footer, one column per top-level link"
+      },
       "linkTypes": { "custom": "An address", "category": "A category", "page": "A page", "brand": "A brand" },
       "topLevel": "Top level"
     },
@@ -174,7 +200,9 @@
       "googleReviewsUrlHint": "The page that lists all the reviews of the business.",
       "googleRating": "Google rating",
       "googleRatingHint": "The overall score from 1 to 5, for example 4.9.",
-      "googleReviewCount": "Number of Google reviews"
+      "googleReviewCount": "Number of Google reviews",
+      "shopAnnouncement": "Shop announcement",
+      "shopAnnouncementHint": "The line in the shop's top bar, for example free shipping and pickup."
     },
     "brands": {
       "heading": "Brands",
@@ -182,6 +210,18 @@
       "add": "Add brand",
       "widgetTitle": "Brand",
       "noBrand": "No brand"
+    },
+    "categories": {
+      "menuImage": "Menu image",
+      "menuImageHint": "Shown for this category in the shop's menu and category tiles. Without one, a product from the category is shown."
+    },
+    "faq": {
+      "heading": "Questions and answers",
+      "description": "The shop's questions and answers, shown by the questions-and-answers section of the shop's home page. Only published ones appear.",
+      "add": "Add question",
+      "question": "Question",
+      "answer": "Answer",
+      "answerHint": "Plain text. A blank line starts a new paragraph."
     },
     "seo": {
       "widgetTitle": "Search engines",

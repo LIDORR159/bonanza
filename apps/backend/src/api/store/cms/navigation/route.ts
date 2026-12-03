@@ -1,4 +1,4 @@
-import type { StoreNavigation } from "@bonanza/types"
+import type { NavigationMenu, StoreNavigation } from "@bonanza/types"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { isLive, toNavigationTree } from "../../../../lib/content"
 import { listLocalized } from "../../../../lib/localized"
@@ -23,9 +23,13 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
     (item) => item.link_type !== "page" || livePages.has(item.link_ref ?? "")
   )
 
+  const menu = (name: NavigationMenu) =>
+    toNavigationTree(reachable.filter((item) => item.menu === name))
   const navigation: StoreNavigation = {
-    header: toNavigationTree(reachable.filter((item) => item.menu === "header")),
-    footer: toNavigationTree(reachable.filter((item) => item.menu === "footer")),
+    header: menu("header"),
+    footer: menu("footer"),
+    shop_header: menu("shop_header"),
+    shop_footer: menu("shop_footer"),
   }
   res.json({ navigation })
 }

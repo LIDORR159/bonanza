@@ -1,7 +1,10 @@
 import { z } from "@medusajs/framework/zod"
 import {
   BANNER_PLACEMENTS,
+  DEFAULT_SURFACE,
   HOMEPAGE_SECTION_TYPES,
+  HOMEPAGE_SURFACES,
+  MAX_PRODUCT_TABS,
   NAVIGATION_LINK_TYPES,
   NAVIGATION_MENUS,
   PUBLISH_STATUSES,
@@ -15,28 +18,62 @@ import {
  */
 
 /**
+ * A path on the same site: `/products`. Not `//host`, which leaves it, nor
+ * `/\host`, which browsers read the same way.
+ */
+const isSitePath = (value: string) => value.startsWith("/") && !/^\/[/\\]/.test(value)
+
+/** The protocol of an absolute address, or null when the value is not one. */
+const protocolOf = (value: string): string | null => {
+  try {
+    return new URL(value).protocol
+  } catch {
+    return null
+  }
+}
+
+/**
  * A link target or image address entered by staff. Only site-relative paths
  * and http(s) URLs are accepted, which keeps `javascript:` and `data:` URLs
  * out of the storefront's markup.
  */
-const isSafeUrl = (value: string) => {
+export const isSafeUrl = (value: string) => {
   if (value.startsWith("/")) {
-    return !value.startsWith("//")
+    return isSitePath(value)
   }
-  try {
-    const { protocol } = new URL(value)
-    return protocol === "https:" || protocol === "http:"
-  } catch {
-    return false
-  }
+  const protocol = protocolOf(value)
+  return protocol === "https:" || protocol === "http:"
 }
 
-const safeUrl = z
-  .string()
-  .trim()
-  .min(1)
-  .max(2048)
-  .refine(isSafeUrl, "Must be a path starting with / or an http(s) URL")
+/**
+ * Prefix of a link, shown in the shop, to a page of the barbershop site,
+ * which is served on another address: `site:/`, `site:/#about`.
+ */
+export const SITE_LINK_PREFIX = "site:"
+
+/**
+ * A button or menu link: what `isSafeUrl` accepts, or `site:` followed by a
+ * path of the barbershop site.
+ */
+export const isSafeLinkUrl = (value: string) =>
+  value.startsWith(SITE_LINK_PREFIX)
+    ? isSitePath(value.slice(SITE_LINK_PREFIX.length))
+    : isSafeUrl(value)
+
+/** A video address: a path on the site or an https URL. */
+export const isVideoUrl = (value: string) =>
+  value.startsWith("/") ? isSitePath(value) : protocolOf(value) === "https:"
+
+const url = z.string().trim().min(1).max(2048)
+
+const safeUrl = url.refine(isSafeUrl, "Must be a path starting with / or an http(s) URL")
+
+const linkUrl = url.refine(
+  isSafeLinkUrl,
+  "Must be a path starting with /, an http(s) URL, or site:/ followed by a path of the barbershop site"
+)
+
+const videoUrl = url.refine(isVideoUrl, "Must be a path starting with / or an https URL")
 
 /**
  * An address on another site: a booking page, an Instagram profile, a map.
@@ -66,16 +103,25 @@ const productSource = z.discriminatedUnion("type", [
   z.object({ type: z.literal("on_sale") }),
 ])
 
+const productTab = z
+  .object({ label: text(40).min(1), product_source: productSource })
+  .strict()
+
 const sectionSettings = z
   .object({
     product_source: productSource.optional(),
     limit: z.number().int().min(1).max(24).optional(),
     banner_placement: z.enum(BANNER_PLACEMENTS).optional(),
+    video_url: videoUrl.optional(),
+    tabs: z.array(productTab).max(MAX_PRODUCT_TABS).optional(),
   })
   .strict()
 
+const surface = z.enum(HOMEPAGE_SURFACES)
+
 const sectionFields = {
   type: z.enum(HOMEPAGE_SECTION_TYPES),
+  surface,
   key: slug,
   title: text(200).nullish(),
   subtitle: text(400).nullish(),
@@ -84,16 +130,21 @@ const sectionFields = {
   mobile_image_url: safeUrl.nullish(),
   image_alt: text(300).nullish(),
   cta_label: text(60).nullish(),
-  cta_url: safeUrl.nullish(),
+  cta_url: linkUrl.nullish(),
   secondary_cta_label: text(60).nullish(),
-  secondary_cta_url: safeUrl.nullish(),
+  secondary_cta_url: linkUrl.nullish(),
   settings: sectionSettings.nullish(),
   rank: z.number().int().min(0).max(100000).optional(),
   is_visible: z.boolean().optional(),
   status: z.enum(PUBLISH_STATUSES).optional(),
   publish_at: z.coerce.date().nullish(),
 }
-export const CreateSection = z.object(sectionFields).strict()
+// A section created without a surface belongs to the barbershop site. The
+// default is set here rather than left to the database so that the new
+// section is placed at the end of the right list.
+export const CreateSection = z
+  .object({ ...sectionFields, surface: surface.default(DEFAULT_SURFACE) })
+  .strict()
 export const UpdateSection = z.object(sectionFields).partial().strict()
 
 const bannerFields = {
@@ -146,7 +197,7 @@ const navigationFields = {
   label: text(80).min(1),
   link_type: z.enum(NAVIGATION_LINK_TYPES),
   link_ref: text(200).nullish(),
-  url: safeUrl.nullish(),
+  url: linkUrl.nullish(),
   parent_id: z.string().nullish(),
   rank: z.number().int().min(0).max(100000).optional(),
   is_visible: z.boolean().optional(),
@@ -180,6 +231,7 @@ export const UpdateSiteSettings = z
     google_reviews_url: externalUrl.nullish(),
     google_rating: z.number().min(1).max(5).nullish(),
     google_review_count: z.number().int().min(0).max(10_000_000).nullish(),
+    shop_announcement: text(200).nullish(),
     instagram_url: safeUrl.nullish(),
     facebook_url: safeUrl.nullish(),
     tiktok_url: safeUrl.nullish(),
@@ -246,6 +298,15 @@ const reviewFields = {
 }
 export const CreateReview = z.object(reviewFields).strict()
 export const UpdateReview = z.object(reviewFields).partial().strict()
+
+const faqItemFields = {
+  question: text(300).min(1),
+  answer: text(5000).min(1),
+  rank,
+  status: z.enum(PUBLISH_STATUSES).optional(),
+}
+export const CreateFaqItem = z.object(faqItemFields).strict()
+export const UpdateFaqItem = z.object(faqItemFields).partial().strict()
 
 export const Reorder = z.object({ ids: z.array(z.string().min(1)).min(1).max(500) }).strict()
 

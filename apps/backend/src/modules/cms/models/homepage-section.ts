@@ -1,14 +1,22 @@
 import { model } from "@medusajs/framework/utils"
-import { HOMEPAGE_SECTION_TYPES, PUBLISH_STATUSES } from "../constants"
+import {
+  DEFAULT_SURFACE,
+  HOMEPAGE_SECTION_TYPES,
+  HOMEPAGE_SURFACES,
+  PUBLISH_STATUSES,
+} from "../constants"
 
 /**
- * One block of the storefront home page. The page is the list of visible,
- * published sections ordered by `rank`.
+ * One block of a home page. There are two home pages, the barbershop site's
+ * and the shop's (`surface`); each is the list of its visible, published
+ * sections ordered by `rank`.
  */
 const HomepageSection = model
   .define("homepage_section", {
     id: model.id({ prefix: "hsec" }).primaryKey(),
     type: model.enum([...HOMEPAGE_SECTION_TYPES]),
+    /** Which home page the section is on. `rank` orders the sections of one surface. */
+    surface: model.enum([...HOMEPAGE_SURFACES]).default(DEFAULT_SURFACE),
     /** Stable handle such as `best-sellers`; used for anchors. */
     key: model.text(),
     title: model.text().translatable().nullable(),
@@ -21,7 +29,7 @@ const HomepageSection = model
     cta_url: model.text().nullable(),
     secondary_cta_label: model.text().translatable().nullable(),
     secondary_cta_url: model.text().nullable(),
-    /** Type-specific options: product source, limit, banner placement. */
+    /** Type-specific options: product source, limit, banner placement, video, tabs. */
     settings: model.json().nullable(),
     rank: model.number().default(0),
     is_visible: model.boolean().default(true),
@@ -32,7 +40,7 @@ const HomepageSection = model
   })
   .indexes([
     { on: ["key"], unique: true, where: "deleted_at IS NULL" },
-    { on: ["rank"] },
+    { on: ["surface", "rank"] },
   ])
 
 export default HomepageSection

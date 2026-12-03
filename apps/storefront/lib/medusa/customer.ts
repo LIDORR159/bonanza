@@ -12,6 +12,7 @@ import {
   clearCartId,
   getCartId,
   setAuthToken,
+  setGoogleStart,
 } from "./cookies"
 import { visitorHeaders } from "./visitor"
 
@@ -94,6 +95,32 @@ export async function login(
     return { status: "error", message: authError(error, t) }
   }
   redirect(await actionHref(safeNext(text(formData, "next"))))
+}
+
+/**
+ * "Continue with Google": asks Medusa for Google's sign-in address, remembers
+ * its `state` for the callback (lib/medusa/google.ts) and sends the visitor there.
+ */
+export async function startGoogleSignIn(formData: FormData): Promise<void> {
+  const next = safeNext(text(formData, "next"))
+  let location: string | undefined
+  try {
+    location = (
+      await privateFetch<{ location?: string }>("/auth/customer/google", {
+        method: "POST",
+        body: {},
+        headers: await visitorHeaders(),
+      })
+    ).location
+  } catch {
+    location = undefined
+  }
+  const state = location ? new URL(location).searchParams.get("state") : null
+  if (!location || !state || !location.startsWith("https://accounts.google.com/")) {
+    redirect(await actionHref("/account/login?error=google"))
+  }
+  await setGoogleStart({ state, next })
+  redirect(location)
 }
 
 export async function register(
@@ -246,7 +273,7 @@ export async function updateProfile(
   } catch {
     return { status: "error", message: t.common.genericError }
   }
-  revalidatePath("/[locale]/account", "layout")
+  revalidatePath("/[locale]/shop/account", "layout")
   return { status: "success", message: t.account.profileSaved }
 }
 
@@ -306,7 +333,7 @@ export async function saveAddress(
   } catch {
     return { status: "error", message: t.common.genericError }
   }
-  revalidatePath("/[locale]/account", "layout")
+  revalidatePath("/[locale]/shop/account", "layout")
   return { status: "success", message: t.account.addressSaved }
 }
 
@@ -314,6 +341,6 @@ export async function deleteAddress(formData: FormData): Promise<void> {
   const id = text(formData, "address_id")
   if (id) {
     await sdk.store.customer.deleteAddress(id, await authHeaders()).catch(() => undefined)
-    revalidatePath("/[locale]/account", "layout")
+    revalidatePath("/[locale]/shop/account", "layout")
   }
 }

@@ -3,19 +3,10 @@ import { Frank_Ruhl_Libre, Heebo, Noto_Sans_Arabic } from "next/font/google"
 import type { ReactNode } from "react"
 import { CartProvider } from "@/components/cart/cart-context"
 import { LocaleProvider } from "@/components/i18n/locale-provider"
-import { AnnouncementBar } from "@/components/layout/announcement-bar"
-import { FloatingActions } from "@/components/layout/floating-actions"
-import { Footer } from "@/components/layout/footer"
-import { Header } from "@/components/layout/header"
 import { PreviewBar } from "@/components/layout/preview-bar"
 import { ALLOW_INDEXING, LOCALE_SETTINGS, SITE_URL } from "@/lib/config"
 import { getLocale, getT, withLocale } from "@/lib/i18n/server"
-import {
-  getBanners,
-  getNavigation,
-  getSettings,
-  isPreviewing,
-} from "@/lib/medusa/content"
+import { getSettings, isPreviewing } from "@/lib/medusa/content"
 import "../globals.css"
 
 // Heebo and Frank Ruhl Libre cover Hebrew and Latin; Noto Sans Arabic covers
@@ -93,12 +84,7 @@ export const viewport: Viewport = {
 export default withLocale(async function LocaleLayout({ children }: Props) {
   const locale = getLocale()
   const t = getT()
-  const [navigation, settings, announcements, previewing] = await Promise.all([
-    getNavigation(),
-    getSettings(),
-    getBanners("announcement"),
-    isPreviewing(),
-  ])
+  const previewing = await isPreviewing()
 
   return (
     <html
@@ -119,13 +105,9 @@ export default withLocale(async function LocaleLayout({ children }: Props) {
               {t.common.skipToContent}
             </a>
             {previewing && <PreviewBar />}
-            <AnnouncementBar banner={announcements[0]} />
-            <Header navigation={navigation.header} settings={settings} />
-            <main id="main" tabIndex={-1} className="focus:outline-none">
-              {children}
-            </main>
-            <Footer navigation={navigation.footer} settings={settings} />
-            <FloatingActions settings={settings} />
+            {/* The barbershop site and the shop each add their own header,
+                footer and floating buttons: (site)/layout.tsx, shop/layout.tsx. */}
+            {children}
           </CartProvider>
         </LocaleProvider>
       </body>

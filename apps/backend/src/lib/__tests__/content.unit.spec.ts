@@ -2,9 +2,13 @@ import {
   isBannerActive,
   isLive,
   resolveNavigationUrl,
+  surfaceParam,
   toNavigationTree,
+  toStoreFaqItem,
   toStoreReviewSummary,
+  toStoreSection,
   toStoreServiceGroup,
+  toStoreSettings,
 } from "../content"
 
 const NOW = new Date("2026-11-23T12:00:00Z")
@@ -141,5 +145,76 @@ describe("review summary", () => {
         google_reviews_url: "https://example.com/reviews",
       })
     ).toEqual({ rating: 4.9, count: 120, url: "https://example.com/reviews" })
+  })
+})
+
+describe("home page surface", () => {
+  it("is the barbershop site's unless the shop's is asked for", () => {
+    expect(surfaceParam(undefined)).toBe("site")
+    expect(surfaceParam("")).toBe("site")
+    expect(surfaceParam("site")).toBe("site")
+    expect(surfaceParam("shop")).toBe("shop")
+  })
+
+  it("refuses anything else, so the route can answer 400", () => {
+    expect(surfaceParam("SHOP")).toBeNull()
+    expect(surfaceParam("blog")).toBeNull()
+    expect(surfaceParam(["shop", "site"])).toBeNull()
+    expect(surfaceParam({ surface: "shop" })).toBeNull()
+  })
+})
+
+describe("home page sections", () => {
+  const section = (extra: Record<string, unknown>) => ({
+    id: "hsec_1",
+    type: "hero",
+    key: "hero",
+    title: "t",
+    ...extra,
+  })
+
+  it("names the surface, and a record without one is the barbershop site's", () => {
+    expect(toStoreSection(section({ surface: "shop" })).surface).toBe("shop")
+    expect(toStoreSection(section({})).surface).toBe("site")
+  })
+
+  it("makes a button only from a label and a link", () => {
+    expect(toStoreSection(section({ cta_label: "x" })).cta).toBeNull()
+    expect(toStoreSection(section({ cta_label: "x", cta_url: "/products" })).cta).toEqual({
+      label: "x",
+      url: "/products",
+    })
+  })
+
+  it("keeps the FAQ's button text, whose target the storefront knows", () => {
+    expect(toStoreSection(section({ type: "faq", cta_label: "וואטסאפ" })).cta).toEqual({
+      label: "וואטסאפ",
+      url: "",
+    })
+    expect(toStoreSection(section({ type: "faq" })).cta).toBeNull()
+  })
+
+  it("passes settings through, and an empty object when there are none", () => {
+    const tabs = [{ label: "חדשים", product_source: { type: "newest" } }]
+    expect(toStoreSection(section({ settings: { tabs, limit: 4 } })).settings).toEqual({
+      tabs,
+      limit: 4,
+    })
+    expect(toStoreSection(section({ settings: null })).settings).toEqual({})
+  })
+})
+
+describe("shop content", () => {
+  it("sends the shop announcement, null until one is entered", () => {
+    expect(toStoreSettings({ shop_announcement: "משלוח חינם" }).shop_announcement).toBe(
+      "משלוח חינם"
+    )
+    expect(toStoreSettings({}).shop_announcement).toBeNull()
+  })
+
+  it("sends a question with its answer and nothing else", () => {
+    expect(
+      toStoreFaqItem({ id: "faq_1", question: "?", answer: "!", status: "published", rank: 0 })
+    ).toEqual({ id: "faq_1", question: "?", answer: "!" })
   })
 })

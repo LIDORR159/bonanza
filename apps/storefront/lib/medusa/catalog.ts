@@ -7,6 +7,7 @@ import {
   REVALIDATE_SECONDS,
 } from "../config"
 import { getLocale } from "../i18n/server"
+import type { ProductSource } from "@bonanza/types"
 import { cachedFetch } from "./client"
 
 /**
@@ -238,5 +239,39 @@ export async function searchCatalog(query: CatalogQuery = {}): Promise<CatalogRe
           ? { min: Math.floor(priceStats.min), max: Math.ceil(priceStats.max) }
           : null,
     },
+  }
+}
+
+/** The catalog query for a product list chosen in the admin. */
+export function sourceQuery(source: ProductSource | undefined): CatalogQuery {
+  switch (source?.type) {
+    case "collection":
+      return { collectionId: source.id }
+    case "category":
+      return { categoryId: source.id }
+    case "tag":
+      return { tagId: source.id }
+    case "brand":
+      return { brandId: source.id }
+    case "on_sale":
+      return { onSale: true }
+    default:
+      return { sort: "newest" }
+  }
+}
+
+/** A product tag's id from its value (`best-seller`), or null when there is none. */
+export async function getTagId(value: string): Promise<string | null> {
+  if (!/^[a-z0-9-]{1,64}$/.test(value)) {
+    return null
+  }
+  try {
+    const { product_tags } = await cachedFetch<{ product_tags: { id: string; value: string }[] }>(
+      "/store/product-tags",
+      { query: { value, fields: "id,value", limit: 1 }, tags: ["products"] }
+    )
+    return product_tags.find((tag) => tag.value === value)?.id ?? null
+  } catch {
+    return null
   }
 }

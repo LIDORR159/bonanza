@@ -58,6 +58,37 @@ const modules: Record<string, unknown>[] = [
   },
 ]
 
+// ── Sign-in providers ───────────────────────────────────────────────────────
+// Email and password always. "Continue with Google" only once a Google OAuth
+// client is configured; without one the button stays hidden and Medusa runs
+// with its default email-and-password module.
+const googleClientId = process.env.GOOGLE_CLIENT_ID
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET
+if (googleClientId && googleClientSecret) {
+  modules.push({
+    resolve: "@medusajs/medusa/auth",
+    options: {
+      providers: [
+        { resolve: "@medusajs/medusa/auth-emailpass", id: "emailpass" },
+        {
+          resolve: "@medusajs/medusa/auth-google",
+          id: "google",
+          options: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+            // Where Google sends the visitor back. It must be listed, exactly,
+            // as an authorized redirect URI of the Google client. On the
+            // site's address the storefront forwards it to the shop.
+            callbackUrl:
+              process.env.GOOGLE_CALLBACK_URL ||
+              `${(process.env.STOREFRONT_URL || "http://localhost:8000").replace(/\/$/, "")}/account/google/callback`,
+          },
+        },
+      ],
+    },
+  })
+}
+
 // ── Redis-backed infrastructure ─────────────────────────────────────────────
 // Without REDIS_URL Medusa falls back to its in-memory modules, which is what
 // the integration tests use.
@@ -231,6 +262,12 @@ module.exports = defineConfig({
       jwtSecret: process.env.JWT_SECRET,
       cookieSecret: process.env.COOKIE_SECRET,
       jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+      // Google is for shoppers only: admin users sign in with email and
+      // password (and their second factor), never through Google.
+      authMethodsPerActor: {
+        user: ["emailpass"],
+        customer: ["emailpass", "google"],
+      },
     },
   },
   admin: {

@@ -1,9 +1,9 @@
-import type { ProductSource, StoreHomepageSection } from "@bonanza/types"
+import type { StoreHomepageSection } from "@bonanza/types"
 import { ProductGrid } from "@/components/product/product-card"
 import { Reveal } from "@/components/ui/reveal"
 import { SectionHeading } from "@/components/ui/section-heading"
 import { getT } from "@/lib/i18n/server"
-import { searchCatalog, type CatalogItem, type CatalogQuery } from "@/lib/medusa/catalog"
+import { searchCatalog, sourceQuery, type CatalogItem } from "@/lib/medusa/catalog"
 import { listCategories } from "@/lib/medusa/categories"
 import {
   getBanners,
@@ -30,23 +30,6 @@ import { NewsletterForm } from "./newsletter-form"
  * Each section type has one component; a section whose data is empty (a rail
  * with no products, a slot with no active banner) renders nothing.
  */
-
-const sourceQuery = (source: ProductSource | undefined): CatalogQuery => {
-  switch (source?.type) {
-    case "collection":
-      return { collectionId: source.id }
-    case "category":
-      return { categoryId: source.id }
-    case "tag":
-      return { tagId: source.id }
-    case "brand":
-      return { brandId: source.id }
-    case "on_sale":
-      return { onSale: true }
-    default:
-      return { sort: "newest" }
-  }
-}
 
 async function railProducts(section: StoreHomepageSection): Promise<CatalogItem[]> {
   const { items } = await searchCatalog({

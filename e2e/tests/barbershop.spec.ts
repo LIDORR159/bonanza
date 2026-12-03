@@ -291,7 +291,7 @@ test.describe("floating buttons", () => {
   }) => {
     for (const [path, label] of [
       ["/gallery", he.booking.cta],
-      ["/en/products", en.booking.cta],
+      ["/en/gallery", en.booking.cta],
       ["/ar", ar.booking.cta],
     ] as const) {
       await page.goto(path)
@@ -307,8 +307,18 @@ test.describe("floating buttons", () => {
     }
   })
 
-  test("WhatsApp and accessibility stay in the bottom-left corner", async ({ page }) => {
+  test("the shop has no booking button and asks about products on WhatsApp", async ({
+    page,
+  }) => {
     await page.goto("/products")
+    await expect(page.locator("a.fixed[data-booking-link]")).toHaveCount(0)
+    const whatsapp = page.getByRole("link", { name: he.shop.productQuestionLabel })
+    await expect(whatsapp).toHaveText(he.shop.productQuestion)
+    await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/972\d+\?text=/)
+  })
+
+  test("WhatsApp and accessibility stay in the bottom-left corner", async ({ page }) => {
+    await page.goto("/gallery")
     const whatsapp = page.getByRole("link", { name: he.contact.whatsappLabel })
     await expect(whatsapp).toHaveText(he.contact.whatsappCta)
     await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/972\d+\?text=/)
@@ -344,7 +354,8 @@ test.describe("floating buttons", () => {
     await expect(html).toHaveAttribute("data-a11y-motion", "off")
 
     // Remembered on the next page, and applied before the page is interactive.
-    await page.goto("/products")
+    // (Choices are kept per address: the shop on its own address has its own.)
+    await page.goto("/gallery")
     await expect(html).toHaveAttribute("data-a11y-contrast", "on")
     expect(parseFloat(await fontSize())).toBeGreaterThan(before)
 
@@ -431,7 +442,7 @@ test.describe("languages", () => {
 
   test("a form error comes back in the visitor's language", async ({ page }) => {
     await page.goto("/en/account/login")
-    await page.getByLabel(en.account.email).fill("nobody@example.com")
+    await page.getByLabel(en.account.email, { exact: true }).fill("nobody@example.com")
     await page.getByLabel(en.account.password, { exact: true }).fill("wrong-password-1")
     await page.getByRole("button", { name: en.account.signIn }).click()
     await expect(page.getByText(en.account.errors.invalidCredentials)).toBeVisible()

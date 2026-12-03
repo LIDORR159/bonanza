@@ -82,3 +82,44 @@ export async function listProductHandles(): Promise<
     .filter((product) => product.metadata?.seo_exclude_from_sitemap !== "true")
     .map(({ handle, updated_at }) => ({ handle, updated_at }))
 }
+
+export type ProductSummary = {
+  id: string
+  subtitle: string | null
+  description: string | null
+  /** Set when the product has a single variant, so it can go to the cart directly. */
+  onlyVariantId: string | null
+}
+
+/** Subtitle, description and variant count for a few products, by id. */
+export async function getProductSummaries(ids: string[]): Promise<Map<string, ProductSummary>> {
+  const found = new Map<string, ProductSummary>()
+  if (!ids.length) {
+    return found
+  }
+  try {
+    const { products } = await cachedFetch<{
+      products: {
+        id: string
+        subtitle: string | null
+        description: string | null
+        variants?: { id: string }[] | null
+      }[]
+    }>("/store/products", {
+      query: { id: ids, fields: "id,subtitle,description,variants.id", limit: ids.length },
+      tags: ["products"],
+    })
+    for (const product of products) {
+      const variants = product.variants ?? []
+      found.set(product.id, {
+        id: product.id,
+        subtitle: product.subtitle ?? null,
+        description: product.description ?? null,
+        onlyVariantId: variants.length === 1 ? variants[0]!.id : null,
+      })
+    }
+  } catch {
+    // Without summaries the slider and cards still show name, picture and price.
+  }
+  return found
+}

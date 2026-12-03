@@ -3,11 +3,12 @@
 import type { StoreNavigationItem } from "@bonanza/types"
 import clsx from "clsx"
 import { Link } from "@/components/ui/link"
-import { usePathname, useRouter } from "next/navigation"
+import { LiveSearch } from "@/components/search/live-search"
+import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { ChevronDownIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/icons"
-import { useLocalePath, useT } from "@/components/i18n/locale-provider"
+import { ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/ui/icons"
+import { useT } from "@/components/i18n/locale-provider"
 import { BookingLink } from "@/components/ui/booking-link"
 import { splitLocale } from "@/lib/i18n"
 import { LanguageSwitcher } from "./language-switcher"
@@ -148,8 +149,6 @@ export function MobileNav({
   bookingUrl: string | null
 }) {
   const t = useT()
-  const router = useRouter()
-  const localize = useLocalePath()
   const pathname = splitLocale(usePathname()).rest
   const [openedOn, setOpenedOn] = useState<string | null>(null)
   const open = openedOn === pathname
@@ -210,36 +209,17 @@ export function MobileNav({
               aria-label={t.nav.main}
               className="container-site flex-1 overflow-y-auto py-4"
             >
-              <form
-                role="search"
-                className="mb-3 flex items-center gap-2 rounded-md border border-ink-600 px-3"
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  const query = String(
-                    new FormData(event.currentTarget).get("q") ?? ""
-                  ).trim()
-                  setOpen(false)
-                  router.push(
-                    localize(
-                      query ? `/products?q=${encodeURIComponent(query)}` : "/products"
-                    )
-                  )
-                }}
-              >
-                <SearchIcon className="size-5 shrink-0 text-mist-400" />
-                <label htmlFor="mobile-search-input" className="sr-only">
-                  {t.nav.search}
-                </label>
-                <input
+              <div className="mb-3">
+                <LiveSearch
                   id="mobile-search-input"
-                  type="search"
-                  name="q"
+                  layout="inline"
+                  label={t.nav.search}
                   placeholder={t.nav.searchPlaceholder}
-                  autoComplete="off"
-                  enterKeyHint="search"
-                  className="h-12 w-full bg-transparent text-base text-paper placeholder:text-mist-400 focus:outline-none"
+                  onNavigate={() => setOpen(false)}
+                  formClassName="flex items-center gap-2 rounded-md border border-ink-600 px-3 focus-within:border-paper"
+                  inputClassName="h-12 w-full bg-transparent text-base text-paper placeholder:text-mist-400 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
                 />
-              </form>
+              </div>
               <ul className="divide-y divide-ink-700">
                 {items.map((item) => (
                   <li key={item.id} className="py-1">

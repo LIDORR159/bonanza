@@ -49,3 +49,29 @@ export async function authHeaders(): Promise<Record<string, string>> {
   const token = await getAuthToken()
   return token ? { authorization: `Bearer ${token}` } : {}
 }
+
+/**
+ * "Continue with Google" in progress: the state Google will hand back, and
+ * where to go afterwards. Checking the returned state against this cookie
+ * means a sign-in link started in another browser cannot sign this one in.
+ */
+const GOOGLE_COOKIE = "bnz_google"
+
+export async function setGoogleStart(start: { state: string; next: string }): Promise<void> {
+  ;(await cookies()).set(GOOGLE_COOKIE, JSON.stringify(start), { ...base, maxAge: 60 * 10 })
+}
+
+/** Reads and forgets the sign-in in progress. */
+export async function takeGoogleStart(): Promise<{ state: string; next: string } | null> {
+  const store = await cookies()
+  const raw = store.get(GOOGLE_COOKIE)?.value
+  store.delete(GOOGLE_COOKIE)
+  try {
+    const value = raw ? (JSON.parse(raw) as { state?: unknown; next?: unknown }) : null
+    return value && typeof value.state === "string" && typeof value.next === "string"
+      ? { state: value.state, next: value.next }
+      : null
+  } catch {
+    return null
+  }
+}

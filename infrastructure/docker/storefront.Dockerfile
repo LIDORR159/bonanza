@@ -51,7 +51,12 @@ COPY apps/storefront/ apps/storefront/
 # Writes apps/storefront/.next/standalone: a server with only the files it
 # needs, laid out from the repository root (standalone/apps/storefront).
 ARG IMAGE_HOSTNAMES=""
-RUN IMAGE_HOSTNAMES="${IMAGE_HOSTNAMES}" pnpm --filter @bonanza/storefront build
+# For a trial on a development machine only (compose.local.yaml): lets the
+# image optimizer fetch pictures from a private address. Never set it for an
+# image that will be deployed.
+ARG IMAGES_ALLOW_LOCAL=""
+RUN IMAGE_HOSTNAMES="${IMAGE_HOSTNAMES}" IMAGES_ALLOW_LOCAL="${IMAGES_ALLOW_LOCAL}" \
+    pnpm --filter @bonanza/storefront build
 
 # ── runtime ──────────────────────────────────────────────────────────────────
 FROM ${NODE_IMAGE} AS runtime

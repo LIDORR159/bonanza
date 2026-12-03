@@ -1,0 +1,48 @@
+# Additions for running the production stack on a development machine and
+# opening it in a browser, as a second file after compose.prod.yaml. Not
+# wired into any script yet.
+#
+#   https://bonanza.localhost      the barbershop site
+#   https://shop.localhost         the shop
+#   https://dashboard.localhost    the admin
+#   https://api.localhost          the API
+#
+# Browsers resolve every `*.localhost` name to this machine, so nothing has to
+# be added to /etc/hosts. Certificates come from Caddy's own authority, which
+# the browser does not know: expect one "not private" warning per name.
+#
+# None of this belongs on a server.
+
+services:
+  caddy-direct:
+    networks:
+      web:
+        # Inside the Docker network the public names must lead to the proxy
+        # too: the storefront downloads pictures from the API name, and the
+        # simulated payment page calls the API's webhook address.
+        aliases:
+          - bonanza.localhost
+          - shop.localhost
+          - api.localhost
+          - dashboard.localhost
+
+  storefront:
+    environment:
+      # Trust Caddy's own authority for those calls.
+      NODE_EXTRA_CA_CERTS: /usr/local/share/caddy-local-root.crt
+    volumes:
+      - ./local/caddy-root.crt:/usr/local/share/caddy-local-root.crt:ro
+
+  medusa-server:
+    environment:
+      NODE_EXTRA_CA_CERTS: /usr/local/share/caddy-local-root.crt
+    volumes:
+      - ./local/caddy-root.crt:/usr/local/share/caddy-local-root.crt:ro
+      # The demo seed's product pictures, which are not part of the image.
+      - ../../apps/backend/src/scripts/seed-assets:/app/src/scripts/seed-assets:ro
+
+  medusa-worker:
+    environment:
+      NODE_EXTRA_CA_CERTS: /usr/local/share/caddy-local-root.crt
+    volumes:
+      - ./local/caddy-root.crt:/usr/local/share/caddy-local-root.crt:ro

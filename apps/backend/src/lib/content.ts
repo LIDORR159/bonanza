@@ -1,9 +1,11 @@
 import type {
   HomepageSectionSettings,
+  HomepageSurface,
   StoreBanner,
   StoreBrand,
   StoreContentPage,
   StoreContentPageSummary,
+  StoreFaqItem,
   StoreGalleryItem,
   StoreHomepageSection,
   StoreNavigationItem,
@@ -14,6 +16,7 @@ import type {
   StoreSiteSettings,
   StoreTeamMember,
 } from "@bonanza/types"
+import { DEFAULT_SURFACE, HOMEPAGE_SURFACES } from "../modules/cms/constants"
 
 /**
  * Publication rules and the mapping from stored records to what the storefront
@@ -53,21 +56,46 @@ export function isBannerActive(banner: Schedulable, now: Date = new Date()): boo
 const cta = (label?: string | null, url?: string | null) =>
   label && url ? { label, url } : null
 
+/**
+ * Section types whose button always leads to the same place, which the
+ * storefront knows: the FAQ's button opens a WhatsApp chat with the shop. The
+ * admin asks only for its text, so a label alone makes the button, with an
+ * empty `url` unless one was entered.
+ */
+const LABEL_ONLY_BUTTONS: readonly string[] = ["faq"]
+
 const iso = (value: Date | string) => new Date(value).toISOString()
 
 type Row = Record<string, any>
+
+/**
+ * The home page a request asks for with `?surface=`: the barbershop site's
+ * when absent, null when the value is not a known surface.
+ */
+export function surfaceParam(value: unknown): HomepageSurface | null {
+  if (value === undefined || value === "") {
+    return DEFAULT_SURFACE
+  }
+  return (HOMEPAGE_SURFACES as readonly unknown[]).includes(value)
+    ? (value as HomepageSurface)
+    : null
+}
 
 export const toStoreSection = (section: Row): StoreHomepageSection => ({
   id: section.id,
   type: section.type,
   key: section.key,
+  surface: section.surface ?? DEFAULT_SURFACE,
   title: section.title ?? null,
   subtitle: section.subtitle ?? null,
   body: section.body ?? null,
   image_url: section.image_url ?? null,
   mobile_image_url: section.mobile_image_url ?? null,
   image_alt: section.image_alt ?? null,
-  cta: cta(section.cta_label, section.cta_url),
+  cta:
+    LABEL_ONLY_BUTTONS.includes(section.type) && section.cta_label
+      ? { label: section.cta_label, url: section.cta_url ?? "" }
+      : cta(section.cta_label, section.cta_url),
   secondary_cta: cta(section.secondary_cta_label, section.secondary_cta_url),
   settings: (section.settings ?? {}) as HomepageSectionSettings,
 })
@@ -165,6 +193,7 @@ export const toStoreSettings = (settings: Row): StoreSiteSettings => ({
   google_reviews_url: settings.google_reviews_url ?? null,
   google_rating: settings.google_rating ?? null,
   google_review_count: settings.google_review_count ?? null,
+  shop_announcement: settings.shop_announcement ?? null,
   instagram_url: settings.instagram_url ?? null,
   facebook_url: settings.facebook_url ?? null,
   tiktok_url: settings.tiktok_url ?? null,
@@ -226,6 +255,12 @@ export const toStoreReviewSummary = (settings: Row | undefined): StoreReviewSumm
   rating: settings?.google_rating ?? null,
   count: settings?.google_review_count ?? null,
   url: settings?.google_reviews_url ?? null,
+})
+
+export const toStoreFaqItem = (item: Row): StoreFaqItem => ({
+  id: item.id,
+  question: item.question,
+  answer: item.answer,
 })
 
 export const toStoreBrand = (brand: Row): StoreBrand => ({
