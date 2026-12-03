@@ -22,7 +22,8 @@ import { GalleryGrid } from "./gallery-grid"
 import { Hero } from "./hero"
 import { InfoStrip } from "./info-strip"
 import { PricingSection } from "./pricing-section"
-import { ReviewsSection } from "./reviews-section"
+import { ReviewsMarquee } from "./reviews-marquee"
+import { ReviewCard, ReviewsSection } from "./reviews-section"
 import { NewsletterForm } from "./newsletter-form"
 
 /**
@@ -30,6 +31,9 @@ import { NewsletterForm } from "./newsletter-form"
  * Each section type has one component; a section whose data is empty (a rail
  * with no products, a slot with no active banner) renders nothing.
  */
+
+/** From this many reviews on, they scroll in two rows instead of a grid. */
+const MARQUEE_MIN_REVIEWS = 6
 
 async function railProducts(section: StoreHomepageSection): Promise<CatalogItem[]> {
   const { items } = await searchCatalog({
@@ -173,13 +177,33 @@ async function Section({ section }: { section: StoreHomepageSection }) {
     }
 
     case "reviews": {
-      const { reviews, summary } = await getReviews(section.settings.limit ?? 3)
+      // Enough to fill the rows; the section's "how many" setting limits the grid.
+      const { reviews, summary } = await getReviews(60)
       if (!reviews.length && summary.rating == null) {
         return null
       }
+      // Six or more reviews drift in two full-width rows; fewer sit in a grid.
+      if (reviews.length >= MARQUEE_MIN_REVIEWS) {
+        const rows: React.ReactNode[][] = [[], []]
+        reviews.forEach((review, index) => {
+          rows[index % 2]!.push(<ReviewCard key={review.id} review={review} />)
+        })
+        return (
+          <section id={section.key} className="mt-20 scroll-mt-28 lg:mt-28">
+            <div className="container-site">
+              <ReviewsSection section={section} reviews={reviews} summary={summary} marquee />
+            </div>
+            <ReviewsMarquee rows={rows} />
+          </section>
+        )
+      }
       return (
         <Block id={section.key}>
-          <ReviewsSection section={section} reviews={reviews} summary={summary} />
+          <ReviewsSection
+            section={section}
+            reviews={reviews.slice(0, section.settings.limit ?? 3)}
+            summary={summary}
+          />
         </Block>
       )
     }

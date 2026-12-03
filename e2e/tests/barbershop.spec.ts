@@ -199,13 +199,27 @@ test.describe("home page", () => {
     const { reviews, summary } = await store<{
       reviews: StoreReview[]
       summary: StoreReviewSummary
-    }>(request, "/store/cms/reviews?limit=3")
+    }>(request, "/store/cms/reviews?limit=60")
     expect(reviews.length).toBeGreaterThan(0)
 
     await page.goto("/")
     const section = page.locator("#reviews")
-    await expect(section.locator("figure")).toHaveCount(reviews.length)
-    await expect(section.locator("figure").first()).toContainText(reviews[0]!.author_name)
+    if (reviews.length >= 6) {
+      // Two drifting rows holding every review once, plus hidden copies for the loop.
+      await expect(section.locator(".marquee")).toHaveCount(2)
+      await expect(section.locator("li:not(.marquee-copy) figure")).toHaveCount(reviews.length)
+      await section.getByRole("button", { name: he.reviews.pause }).click()
+      await expect(section.getByRole("button", { name: he.reviews.play })).toHaveAttribute(
+        "aria-pressed",
+        "true"
+      )
+      await expect(section.locator(".marquee-copy").first()).toBeHidden()
+    } else {
+      // The section's "how many" setting is 3 in the starter content.
+      const shown = reviews.slice(0, 3)
+      await expect(section.locator("figure")).toHaveCount(shown.length)
+      await expect(section.locator("figure").first()).toContainText(shown[0]!.author_name)
+    }
     if (summary.rating != null) {
       await expect(section.getByRole("img", { name: /דירוג .+ מתוך 5/ })).toBeVisible()
     }

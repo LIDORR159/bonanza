@@ -420,3 +420,54 @@ html[data-a11y-motion="off"] *::after {
     opacity: 0;
   }
 }
+
+/* Reviews drifting in two rows (components/home/reviews-marquee.tsx). Each
+   track holds its cards twice and moves by exactly one copy, so the loop has
+   no seam. The rows sit in a left-to-right box on every page, so the same
+   motion works in Hebrew and Arabic too. */
+.marquee-track {
+  animation: marquee-x 60s linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee-paused .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Stopped for good: no motion, no duplicate cards, and the row scrolls by hand. */
+.marquee-paused .marquee {
+  overflow-x: auto;
+}
+.marquee-paused .marquee-track {
+  animation: none;
+}
+.marquee-paused .marquee-copy {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-copy {
+    display: none;
+  }
+}
+html[data-a11y-motion="off"] .marquee {
+  overflow-x: auto;
+}
+html[data-a11y-motion="off"] .marquee-copy {
+  display: none;
+}

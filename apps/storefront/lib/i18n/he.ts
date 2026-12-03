@@ -376,6 +376,9 @@ export const he = {
     basedOn: (count: number) => `מבוסס על ${count} ביקורות`,
     stars: (count: number) => `${count} מתוך 5 כוכבים`,
     readAll: "לכל הביקורות בגוגל",
+    rowLabel: (row: number) => `ביקורות, שורה ${row}`,
+    pause: "עצירת הגלילה",
+    play: "המשך הגלילה",
   },
 
   contact: {

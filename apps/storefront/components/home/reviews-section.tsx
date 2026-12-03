@@ -16,10 +16,13 @@ export function ReviewsSection({
   section,
   reviews,
   summary,
+  marquee = false,
 }: {
   section: StoreHomepageSection
   reviews: StoreReview[]
   summary: StoreReviewSummary
+  /** The cards are shown as scrolling rows below this heading, full width. */
+  marquee?: boolean
 }) {
   const t = getT()
   const rating =
@@ -71,42 +74,48 @@ export function ReviewsSection({
         </div>
       </div>
 
-      {reviews.length > 0 && (
+      {reviews.length > 0 && !marquee && (
         <ul className="grid gap-5 md:grid-cols-3">
           {reviews.map((review) => (
             <li key={review.id}>
-              <figure className="flex h-full flex-col rounded-xl border border-ink-600/80 bg-ink-850 p-6 shadow-card">
-                <div>
-                  <Stars rating={review.rating} label={t.reviews.stars(review.rating)} />
-                </div>
-                <blockquote className="mt-4 flex-1 text-[0.98rem] leading-relaxed text-mist-200">
-                  <p className="whitespace-pre-line">
-                    <bdi>{review.text}</bdi>
-                  </p>
-                </blockquote>
-                <figcaption className="mt-5 flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink-600 font-bold text-paper"
-                  >
-                    {review.author_name.trim().charAt(0)}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold text-paper">
-                      <bdi>{review.author_name}</bdi>
-                    </span>
-                    {review.date_label && (
-                      <span className="block text-sm text-mist-400">
-                        {review.date_label}
-                      </span>
-                    )}
-                  </span>
-                </figcaption>
-              </figure>
+              <ReviewCard review={review} />
             </li>
           ))}
         </ul>
       )}
     </>
+  )
+}
+
+/** One review: stars, what was written, and who wrote it when. */
+export function ReviewCard({ review }: { review: StoreReview }) {
+  const t = getT()
+  return (
+    <figure className="flex h-full flex-col rounded-xl border border-ink-600/80 bg-ink-850 p-6 shadow-card">
+      <div>
+        <Stars rating={review.rating} label={t.reviews.stars(review.rating)} />
+      </div>
+      <blockquote className="mt-4 flex-1 text-[0.98rem] leading-relaxed text-mist-200">
+        <p className="line-clamp-6 whitespace-pre-line">
+          <bdi>{review.text}</bdi>
+        </p>
+      </blockquote>
+      <figcaption className="mt-5 flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink-600 font-bold text-paper"
+        >
+          {review.author_name.trim().charAt(0)}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-semibold text-paper">
+            <bdi>{review.author_name}</bdi>
+          </span>
+          {review.date_label && (
+            <span className="block text-sm text-mist-400">{review.date_label}</span>
+          )}
+        </span>
+      </figcaption>
+    </figure>
   )
 }
