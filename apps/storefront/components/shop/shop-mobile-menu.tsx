@@ -127,7 +127,7 @@ export function ShopMobileMenu({
                   src="/brand/shop-lockup-720.webp"
                   alt=""
                   width={720}
-                  height={287}
+                  height={296}
                   unoptimized
                   className="h-10 w-auto"
                 />

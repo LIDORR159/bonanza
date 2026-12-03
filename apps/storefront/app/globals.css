@@ -432,8 +432,7 @@ html[data-a11y-motion="off"] *::after {
   animation-direction: reverse;
 }
 .marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track,
-.marquee-paused .marquee-track {
+.marquee:focus-within .marquee-track {
   animation-play-state: paused;
 }
 @keyframes marquee-x {
@@ -444,16 +443,7 @@ html[data-a11y-motion="off"] *::after {
     transform: translateX(-50%);
   }
 }
-/* Stopped for good: no motion, no duplicate cards, and the row scrolls by hand. */
-.marquee-paused .marquee {
-  overflow-x: auto;
-}
-.marquee-paused .marquee-track {
-  animation: none;
-}
-.marquee-paused .marquee-copy {
-  display: none;
-}
+/* Motion off: no duplicate cards, and the row scrolls by hand. */
 @media (prefers-reduced-motion: reduce) {
   .marquee {
     overflow-x: auto;

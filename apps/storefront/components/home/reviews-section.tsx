@@ -87,18 +87,41 @@ export function ReviewsSection({
   )
 }
 
+const HEBREW = /[\u0590-\u05FF\uFB1D-\uFB4F]/
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/
+const LATIN = /[A-Za-z\u00C0-\u024F]/
+
+/**
+ * The script a review is written in, from its first letter. Hebrew and Arabic
+ * reviews read right to left and English ones left to right, whatever the
+ * page's language, and screen readers pronounce each in its own language.
+ */
+function writtenIn(text: string): { dir: "rtl" | "ltr"; lang: string } | null {
+  for (const char of text) {
+    if (HEBREW.test(char)) return { dir: "rtl", lang: "he" }
+    if (ARABIC.test(char)) return { dir: "rtl", lang: "ar" }
+    if (LATIN.test(char)) return { dir: "ltr", lang: "en" }
+  }
+  return null
+}
+
 /** One review: stars, what was written, and who wrote it when. */
 export function ReviewCard({ review }: { review: StoreReview }) {
   const t = getT()
+  const script = writtenIn(review.text)
   return (
-    <figure className="flex h-full flex-col rounded-xl border border-ink-600/80 bg-ink-850 p-6 shadow-card">
+    <figure
+      dir={script?.dir}
+      className="flex h-full flex-col rounded-xl border border-ink-600/80 bg-ink-850 p-6 shadow-card"
+    >
       <div>
         <Stars rating={review.rating} label={t.reviews.stars(review.rating)} />
       </div>
-      <blockquote className="mt-4 flex-1 text-[0.98rem] leading-relaxed text-mist-200">
-        <p className="line-clamp-6 whitespace-pre-line">
-          <bdi>{review.text}</bdi>
-        </p>
+      <blockquote
+        lang={script?.lang}
+        className="mt-4 flex-1 text-[0.98rem] leading-relaxed text-mist-200"
+      >
+        <p className="line-clamp-6 whitespace-pre-line">{review.text}</p>
       </blockquote>
       <figcaption className="mt-5 flex items-center gap-3">
         <span
@@ -112,7 +135,9 @@ export function ReviewCard({ review }: { review: StoreReview }) {
             <bdi>{review.author_name}</bdi>
           </span>
           {review.date_label && (
-            <span className="block text-sm text-mist-400">{review.date_label}</span>
+            <span className="block text-sm text-mist-400">
+              <bdi>{review.date_label}</bdi>
+            </span>
           )}
         </span>
       </figcaption>

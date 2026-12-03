@@ -402,8 +402,6 @@ export const ar: Dictionary = {
     stars: (count: number) => `${count} من 5 نجوم`,
     readAll: "كل المراجعات على Google",
     rowLabel: (row: number) => `التقييمات، الصف ${row}`,
-    pause: "إيقاف التمرير",
-    play: "متابعة التمرير",
   },
 
   contact: {

@@ -2,12 +2,12 @@ import Image from "next/image"
 import { Link } from "@/components/ui/link"
 
 /**
- * The shop's lockup (BONANZA, BARBERSHOP & SHOP), straight from
+ * The shop's lockup (BONANZA, BONANZA & CO.), straight from
  * "logos/logo shop.png" (scripts/generate-brand-assets.mjs). Only resized,
  * never restyled.
  */
 const WIDTH = 720
-const HEIGHT = 287
+const HEIGHT = 296
 
 export function ShopLogo({
   href,
@@ -24,7 +24,7 @@ export function ShopLogo({
   const image = (
     <Image
       src="/brand/shop-lockup-720.webp"
-      alt="BONANZA BARBERSHOP & SHOP"
+      alt="BONANZA & CO."
       width={WIDTH}
       height={HEIGHT}
       priority={priority}

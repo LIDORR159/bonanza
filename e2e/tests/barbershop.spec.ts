@@ -208,11 +208,9 @@ test.describe("home page", () => {
       // Two drifting rows holding every review once, plus hidden copies for the loop.
       await expect(section.locator(".marquee")).toHaveCount(2)
       await expect(section.locator("li:not(.marquee-copy) figure")).toHaveCount(reviews.length)
-      await section.getByRole("button", { name: he.reviews.pause }).click()
-      await expect(section.getByRole("button", { name: he.reviews.play })).toHaveAttribute(
-        "aria-pressed",
-        "true"
-      )
+      await expect(section.locator(".marquee-copy").first()).toBeAttached()
+      // Visitors who asked for less motion get still rows without the copies.
+      await page.emulateMedia({ reducedMotion: "reduce" })
       await expect(section.locator(".marquee-copy").first()).toBeHidden()
     } else {
       // The section's "how many" setting is 3 in the starter content.

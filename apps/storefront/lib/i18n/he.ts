@@ -377,8 +377,6 @@ export const he = {
     stars: (count: number) => `${count} מתוך 5 כוכבים`,
     readAll: "לכל הביקורות בגוגל",
     rowLabel: (row: number) => `ביקורות, שורה ${row}`,
-    pause: "עצירת הגלילה",
-    play: "המשך הגלילה",
   },
 
   contact: {

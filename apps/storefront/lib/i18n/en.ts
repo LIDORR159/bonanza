@@ -381,8 +381,6 @@ export const en: Dictionary = {
     stars: (count: number) => `${count} out of 5 stars`,
     readAll: "All reviews on Google",
     rowLabel: (row: number) => `Reviews, row ${row}`,
-    pause: "Pause scrolling",
-    play: "Resume scrolling",
   },
 
   contact: {

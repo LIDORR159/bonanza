@@ -83,7 +83,7 @@ await sharp({ create: { width: 1200, height: 630, channels: 4, background: "#0d0
   .toFile(join(out, "og-default.jpg"))
 
 // ── The shop ─────────────────────────────────────────────────────────────
-// "logos/logo shop.png" is the shop's lockup (BARBERSHOP & SHOP), shown in the
+// "logos/logo shop.png" is the shop's lockup (BONANZA & CO.), shown in the
 // middle of the shop's header and in its footer. "logos/small logo.png" is
 // the small mark (the B and the pole): the shop's icon.
 const shopLockup = await sharp(join(root, "logos/logo shop.png")).trim().toBuffer()
