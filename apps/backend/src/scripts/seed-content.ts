@@ -178,7 +178,7 @@ const PAGES: { slug: string; title: string; translations: Translated }[] = [
   { slug: "about", title: "אודות", translations: { en: { title: "About" }, ar: { title: "من نحن" } } },
   { slug: "contact", title: "צור קשר", translations: { en: { title: "Contact" }, ar: { title: "اتصل بنا" } } },
   { slug: "academy", title: "האקדמיה", translations: { en: { title: "The Academy" }, ar: { title: "الأكاديمية" } } },
-  { slug: "shipping", title: "משלוחים", translations: { en: { title: "Shipping" }, ar: { title: "الشحن" } } },
+  { slug: "shipping", title: "איסוף הזמנות", translations: { en: { title: "Order pickup" }, ar: { title: "استلام الطلبات" } } },
   { slug: "returns", title: "החזרות וביטולים", translations: { en: { title: "Returns & cancellations" }, ar: { title: "الإرجاع والإلغاء" } } },
   { slug: "privacy", title: "מדיניות פרטיות", translations: { en: { title: "Privacy policy" }, ar: { title: "سياسة الخصوصية" } } },
   { slug: "terms", title: "תקנון האתר", translations: { en: { title: "Terms of use" }, ar: { title: "شروط الاستخدام" } } },
@@ -1105,7 +1105,7 @@ export default async function seedContent(
       {
         item: custom("שירות לקוחות", "/account", "Customer service", "خدمة الزبائن"),
         children: [
-          page("משלוחים", "shipping", "Shipping", "الشحن"),
+          page("איסוף הזמנות", "shipping", "Order pickup", "استلام الطلبات"),
           page("החזרות וביטולים", "returns", "Returns & cancellations", "الإرجاع والإلغاء"),
           page("צור קשר", "contact", "Contact", "اتصل بنا"),
           custom("החשבון שלי", "/account", "My account", "حسابي"),
@@ -1157,7 +1157,7 @@ export default async function seedContent(
       {
         item: custom("שירות לקוחות", "/account", "Customer service", "خدمة الزبائن"),
         children: [
-          page("משלוחים", "shipping", "Shipping", "الشحن"),
+          page("איסוף הזמנות", "shipping", "Order pickup", "استلام الطلبات"),
           page("החזרות וביטולים", "returns", "Returns & cancellations", "الإرجاع والإلغاء"),
           page("צור קשר", "contact", "Contact", "اتصل بنا"),
           custom("החשבון שלי", "/account", "My account", "حسابي"),
