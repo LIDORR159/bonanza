@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { expect, type APIRequestContext, type Page } from "@playwright/test"
+import { expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
 
 export const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:9000"
 export const MAILPIT_URL = process.env.MAILPIT_URL || "http://localhost:8025"
@@ -130,4 +130,20 @@ export async function waitForEmail(
     )
     .toBe(true)
   return html
+}
+
+/**
+ * The dashboard opens in Hebrew by default
+ * (apps/backend/src/admin/widgets/hebrew-by-default.tsx). These tests find its
+ * screens by their English labels, so the test browser is marked as one that
+ * already got the default, and the dashboard stays in English.
+ */
+export async function keepAdminInEnglish(context: BrowserContext) {
+  await context.addInitScript(() => {
+    try {
+      window.localStorage.setItem("bnz_admin_hebrew_default", "1")
+    } catch {
+      // No storage: the dashboard falls back to English anyway.
+    }
+  })
 }

@@ -1085,7 +1085,8 @@ export default async function seedContent(
     // is the contact block of the footer.
     await createMenu("header", [
       { item: custom("מחירון", "/#pricing", "Price list", "قائمة الأسعار") },
-      { item: custom("חנות", "/products", "Shop", "المتجر") },
+      // "/shop" is the shop's home page (on its own address when it has one).
+      { item: custom("חנות", "/shop", "Shop", "المتجر") },
       { item: custom("עבודות", "/gallery", "Our work", "أعمالنا") },
       { item: custom("אקדמיה", "/#academy", "Academy", "الأكاديمية") },
       { item: custom("אודות", "/#about", "About", "من نحن") },
@@ -1094,7 +1095,7 @@ export default async function seedContent(
 
     await createMenu("footer", [
       {
-        item: custom("חנות", "/products", "Shop", "المتجر"),
+        item: custom("חנות", "/shop", "Shop", "المتجر"),
         children: [
           custom("כל המוצרים", "/products", "All products", "كل المنتجات"),
           custom("מבצעים", "/products?sale=1", "Deals", "عروض"),

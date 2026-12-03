@@ -6,7 +6,8 @@ import { useCallback, type ComponentProps } from "react"
 import { useLocale } from "@/components/i18n/locale-provider"
 import { useShopAddress } from "@/components/i18n/shop-address"
 import { localePath, splitLocale } from "@/lib/i18n"
-import { STORE_PAGES } from "@/lib/store-pages"
+import { storeHref } from "@/lib/store-pages"
+import type { Locale } from "@/lib/config"
 
 type Props = Omit<ComponentProps<typeof NextLink>, "href"> & { href: string }
 
@@ -26,11 +27,10 @@ export function useStorePath(): (href: string) => string {
   const shop = useShopAddress()
   return useCallback(
     (href: string) => {
-      const localized = localePath(locale, href)
-      if (shop && localized.startsWith("/") && STORE_PAGES.test(splitLocale(localized).rest)) {
-        return `${shop}${localized}`
-      }
-      return localized
+      // "/shop" leads to the shop's home page, store pages to the shop's address.
+      return storeHref(localePath(locale, href), shop, splitLocale, (language, path) =>
+        localePath(language as Locale, path)
+      )
     },
     [locale, shop]
   )

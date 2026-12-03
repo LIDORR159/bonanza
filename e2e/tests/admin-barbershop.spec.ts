@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test"
 import { join } from "node:path"
 import type { StoreServiceGroup, StoreSiteSettings } from "../../packages/types/src/index"
-import { adminApi, BACKEND_URL, env, publishableKey, uniqueEmail } from "./helpers"
+import { adminApi, BACKEND_URL, env, keepAdminInEnglish, publishableKey, uniqueEmail } from "./helpers"
 
 /**
  * The barbershop content, managed the way the owner will: in the admin's
@@ -26,6 +26,7 @@ let admin: Page
 
 test.beforeAll(async ({ browser }) => {
   context = await browser.newContext({ locale: "he-IL" })
+  await keepAdminInEnglish(context)
   admin = await context.newPage()
   await admin.goto(`${ADMIN}/login`)
   await admin.locator('input[name="email"]').fill(env("ADMIN_EMAIL"))

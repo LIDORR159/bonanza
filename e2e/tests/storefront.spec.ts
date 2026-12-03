@@ -111,8 +111,10 @@ test("the menu reaches the shop and the gallery", async ({ page, isMobile }) => 
         .click()
     }
   }
+  // "חנות" opens the shop's home page: /shop, or the root of the shop's own address.
   await open("חנות")
-  await expect(page).toHaveURL(/\/products$/)
+  await expect(page).toHaveURL(/(\/shop|^https?:\/\/shop\.[^/]+\/)$/)
+  await expect(page.getByRole("banner").getByRole("link", { name: /BONANZA SHOP/ })).toBeVisible()
   await open("עבודות")
   await expect(page).toHaveURL(/\/gallery$/)
   await expect(page.getByRole("heading", { name: "עבודות", level: 1 })).toBeVisible()

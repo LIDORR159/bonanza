@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { join } from "node:path"
-import { adminApi, BACKEND_URL, env, publishableKey } from "./helpers"
+import { adminApi, BACKEND_URL, env, keepAdminInEnglish, publishableKey } from "./helpers"
 
 /**
  * Content management through the Medusa Admin screens, checked against what
@@ -14,6 +14,7 @@ const SAMPLE_IMAGE = join(
 )
 
 async function signIn(page: Page) {
+  await keepAdminInEnglish(page.context())
   await page.goto(`${ADMIN}/login`)
   await page.locator('input[name="email"]').fill(env("ADMIN_EMAIL"))
   await page.locator('input[name="password"]').fill(env("ADMIN_PASSWORD"))
@@ -40,6 +41,12 @@ async function expectOnStorefront(
 }
 
 test.describe("admin access", () => {
+  test("a new browser opens the dashboard in Hebrew, right to left", async ({ page }) => {
+    await page.goto(`${ADMIN}/login`)
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
+    await expect(page.locator("html")).toHaveAttribute("lang", "he")
+  })
+
   test("the dashboard is at /app and requires signing in", async ({ page, request }) => {
     await page.goto(`${ADMIN}/content`)
     await expect(page).toHaveURL(/\/app\/login/)

@@ -307,11 +307,11 @@ test.describe("floating buttons", () => {
     }
   })
 
-  test("the shop has no booking button and asks about products on WhatsApp", async ({
+  test("the shop has the booking button too, and asks about products on WhatsApp", async ({
     page,
   }) => {
     await page.goto("/products")
-    await expect(page.locator("a.fixed[data-booking-link]")).toHaveCount(0)
+    await expect(page.locator("a.fixed[data-booking-link]")).toHaveAttribute("href", BOOKING)
     const whatsapp = page.getByRole("link", { name: he.shop.productQuestionLabel })
     await expect(whatsapp).toHaveText(he.shop.productQuestion)
     await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/972\d+\?text=/)

@@ -254,8 +254,8 @@ export function FloatingActions({
 }: {
   settings: Pick<StoreSiteSettings, "contact_whatsapp" | "contact_phone" | "booking_url">
   /**
-   * The shop keeps accessibility and WhatsApp, worded as a question about a
-   * product, and leaves booking to its header.
+   * The shop keeps the booking button and accessibility, and words WhatsApp as
+   * a question about a product.
    */
   variant?: "site" | "shop"
 }) {
@@ -273,7 +273,7 @@ export function FloatingActions({
 
   return (
     <>
-      {settings.booking_url && !shop && (
+      {settings.booking_url && (
         <a
           href={settings.booking_url}
           target="_blank"
