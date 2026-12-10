@@ -75,18 +75,12 @@ variable "subnet_cidr" {
 }
 
 variable "admin_cidr" {
-  description = "The only IPv4 range allowed to reach SSH (port 22). Use your own public address as a /32, for example 203.0.113.7/32. The whole internet (0.0.0.0/0) is rejected."
+  description = "The IPv4 range allowed to reach SSH (port 22): one address as a /32, for example 203.0.113.7/32, or 0.0.0.0/0 to allow sign-in from anywhere. Sign-in is by key only either way."
   type        = string
 
   validation {
     condition     = can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}/[0-9]{1,2}$", var.admin_cidr)) && can(cidrhost(var.admin_cidr, 0))
     error_message = "admin_cidr must be a valid IPv4 CIDR block such as 203.0.113.7/32."
-  }
-
-  validation {
-    # Catches 0.0.0.0/0 and every other spelling of "any address" (x.x.x.x/0).
-    condition     = try(tonumber(split("/", var.admin_cidr)[1]), 0) > 0
-    error_message = "admin_cidr must not be 0.0.0.0/0 (or any /0 range): SSH is never opened to the whole internet. Use your own address as a /32."
   }
 }
 

@@ -24,7 +24,7 @@ output "image_ocid" {
 }
 
 output "ssh_command" {
-  description = "How to sign in. Works only from an address inside admin_cidr."
+  description = "How to sign in, with a key whose public half is on the server. Works from addresses inside admin_cidr."
   value       = "ssh ${local.admin_user}@${oci_core_instance.vm.public_ip}"
 }
 
@@ -43,7 +43,7 @@ output "free_tier_summary" {
             No charge found, but not verified against 2026 pricing      -> expected 0
       Quota caps (2 OCPU / 12 GB A1, 200 GB storage, 5 backups): ${var.manage_quotas ? "created" : "NOT created (manage_quotas = false)"}
       Budget alerts: ${local.budget_enabled ? "created, emails go to ${var.budget_alert_email}" : "NOT created (budget_alert_email is empty)"}
-      Web ingress: ${var.ingress_mode == "direct" ? "direct - TCP 80 and 443 are open to the internet" : "tunnel - no inbound web ports; SSH from ${var.admin_cidr} only"}
+      Web ingress: ${var.ingress_mode == "direct" ? "direct - TCP 80 and 443 are open to the internet" : "tunnel - no inbound web ports; SSH from ${var.admin_cidr}, key only"}
 
     Expected total: 0 per month, as long as this stays the only Ampere A1
     instance and the only boot/block volume in the tenancy. Not created: block

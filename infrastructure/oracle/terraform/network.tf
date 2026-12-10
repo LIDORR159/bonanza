@@ -112,10 +112,12 @@ resource "oci_core_network_security_group" "vm" {
   freeform_tags  = local.tags
 }
 
-# SSH: from the administrator's address only. variables.tf rejects 0.0.0.0/0.
+# SSH from admin_cidr: one address, or 0.0.0.0/0 for anywhere. Either way the
+# server accepts keys only (no passwords, no root) and fail2ban bans addresses
+# that keep failing.
 resource "oci_core_network_security_group_security_rule" "ssh_from_admin" {
   network_security_group_id = oci_core_network_security_group.vm.id
-  description               = "SSH from the administrator's address only"
+  description               = "SSH from admin_cidr, key-only sign-in"
   direction                 = "INGRESS"
   protocol                  = "6" # TCP
   source                    = var.admin_cidr

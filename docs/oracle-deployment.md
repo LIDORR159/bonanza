@@ -148,7 +148,7 @@ Fill in `terraform.tfvars`:
 |---|---|
 | `tenancy_ocid` | Printed by the discovery script. |
 | `region` | The home region printed by the discovery script. |
-| `admin_cidr` | Your public IPv4 address followed by `/32`. `0.0.0.0/0` is rejected. |
+| `admin_cidr` | Your public IPv4 address followed by `/32`, or `0.0.0.0/0` to allow SSH from anywhere (key-only either way). |
 | `ssh_public_key` | The contents of `~/.ssh/bonanza_admin.pub`. Never the private key. |
 | `ingress_mode` | `tunnel` or `direct`, as approved. |
 | `budget_alert_email` | The approved address, or empty. |
@@ -368,11 +368,12 @@ The two host firewall rules may stay; with the cloud rules gone they let nothing
 
 ## SSH access model
 
-- Port 22 is open only to `admin_cidr`. It is the only inbound port in `tunnel` mode.
+- Port 22 is open to `admin_cidr`. It is the only inbound port in `tunnel` mode. Production uses `0.0.0.0/0` since 2026-12-10, so people with a key can sign in from any network.
 - Sign-in is by key only. Passwords and root sign-in are disabled. fail2ban bans an address for an hour after 5 failed attempts in 10 minutes.
 - `bonanza` is the administrator: passwordless `sudo`, member of the `docker` group (which is equivalent to root on this machine). `ubuntu` is the image's default user and has the same key.
 - The CI deploy key belongs to `bonanza` too, but can only run `ssh-deploy-entrypoint.sh` (see step 7).
-- **If your IP address changes** you can no longer connect. **[Sign-in]** Update `admin_cidr` in `terraform.tfvars` and run `terraform apply`; only one security rule changes.
+- **Giving someone access:** make them their own key pair and add its public half to `/home/bonanza/.ssh/authorized_keys` with a comment naming them. To remove their access, delete that line.
+- **If `admin_cidr` is a single address and yours changes,** you can no longer connect. **[Sign-in]** Update `admin_cidr` in `terraform.tfvars` and run `terraform apply`; only one security rule changes.
 - The public IP address is ephemeral: it stays with the VM for as long as the VM exists, and changes if the VM is ever recreated.
 
 ## Security updates and reboots

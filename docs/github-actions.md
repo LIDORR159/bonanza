@@ -246,7 +246,7 @@ For scale: on the public repository's larger runners a CI run has taken between 
 
 **This is undecided.** Nothing below has been approved or built.
 
-The server's SSH port will accept one address only: the administrator's (`admin_cidr` in the Terraform variables). A GitHub-hosted runner comes from a large, shared, changing pool of addresses. It cannot connect, and that pool must not be let in.
+The server's SSH port accepts the addresses in `admin_cidr` (Terraform variables). Production opened it to every address on 2026-12-10 so people can sign in with a key from any network, so a runner could reach port 22 today. What it lacks is a credential: no deploy key has been created, and the options below still decide how one would be limited.
 
 The header comment of `deploy-backend.yml` sets out the choices:
 

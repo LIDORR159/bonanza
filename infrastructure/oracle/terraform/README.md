@@ -7,14 +7,14 @@ Creates the one Always Free VM the backend runs on, its network, and the guardra
 | Resource | File | Notes |
 |---|---|---|
 | VCN, public subnet, internet gateway, route table | `network.tf` | The VCN's default security list is cut down to ICMP only. |
-| Network security group | `network.tf` | SSH (22) from `admin_cidr` only. 80 and 443 only when `ingress_mode = "direct"`. Never 5432 or 6379. All egress. |
+| Network security group | `network.tf` | SSH (22) from `admin_cidr`, key-only sign-in. 80 and 443 only when `ingress_mode = "direct"`. Never 5432 or 6379. All egress. |
 | One `VM.Standard.A1.Flex` instance | `compute.tf` | 2 OCPU, 12 GB, 100 GB boot volume, Ubuntu 24.04 ARM64, ephemeral public IP. First boot is set up by `../cloud-init.yaml`. |
 | Quota policy | `guardrails.tf` | Caps A1 at 2 OCPU / 12 GB and block storage at 200 GB / 5 backups for the whole tenancy. On by default. |
 | Budget and two alert rules | `guardrails.tf` | Only when `budget_alert_email` is set. |
 
 Not created: block volumes, load balancers, reserved public IPs, backups.
 
-The limits are enforced in `variables.tf`: more than 2 OCPUs, more than 12 GB of memory, a boot volume outside 50–200 GB, or `admin_cidr = "0.0.0.0/0"` are rejected before anything is sent to Oracle. The shape is fixed in `compute.tf` and is not a variable. The VM is refused in any region other than the tenancy's home region.
+The limits are enforced in `variables.tf`: more than 2 OCPUs, more than 12 GB of memory, or a boot volume outside 50–200 GB are rejected before anything is sent to Oracle. The shape is fixed in `compute.tf` and is not a variable. The VM is refused in any region other than the tenancy's home region.
 
 ## Before you start
 

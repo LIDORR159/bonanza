@@ -21,9 +21,9 @@ oci_profile = "DEFAULT"
 
 # ── Access ───────────────────────────────────────────────────────────────────
 
-# The only address range allowed to reach SSH. Your own public IPv4 address as
-# a /32. Find it with: curl -4 https://ifconfig.me
-# 0.0.0.0/0 is rejected.
+# The address range allowed to reach SSH. Your own public IPv4 address as a /32
+# (find it with: curl -4 https://ifconfig.me), or 0.0.0.0/0 to allow sign-in
+# from anywhere. Sign-in is by key only either way.
 admin_cidr = "203.0.113.7/32"
 
 # One SSH PUBLIC key (the contents of ~/.ssh/<name>.pub). Never a private key.
